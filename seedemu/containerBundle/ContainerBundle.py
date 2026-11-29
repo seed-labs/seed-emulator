@@ -676,9 +676,10 @@ class PreparedContainer:
 
         Enables privileged mode and consumes the service's image attribute for
         FROM. The base image must support apt-based dependency installation.
-        @returns Dockerfile text, or an empty string when no files are staged.
+        @returns Dockerfile text, or an empty string when neither files nor
+            Dockerfile instructions are configured.
         """
-        if not self._files:
+        if not self._files and not self._dockerfile_lines:
             return ""
 
         self._service.update({"privileged": True})
