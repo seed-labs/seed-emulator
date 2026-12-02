@@ -1,0 +1,277 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1036" width="1720" height="1036" role="img" aria-labelledby="title desc">
+  <title id="title">AS64 的 PoP 骨干和客户接线图</title>
+  <desc id="desc">图取自 A64 默认种子 42 的已生成拓扑。图中逐条标出站间邻接，21 个客户 AS 通过 6 个共享 IX 接入。横纵位置用于展示接线。</desc>
+  <g font-family="Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="0" y="0" width="1720" height="1036" rx="0" fill="#f7f9fa" stroke="none" stroke-width="1" />
+    <rect x="0" y="0" width="10" height="1036" rx="0" fill="#234e73" stroke="none" stroke-width="1" />
+    <text x="44" y="59" font-size="41" font-weight="700" fill="#182c42" text-anchor="start">AS64 的 PoP 骨干与客户接线</text>
+    <text x="46" y="104" font-size="23" font-weight="400" fill="#435c6d" text-anchor="start">6 个 PoP  ·  5 条站间邻接  ·  6 个共享 IX  ·  21 个客户 AS</text>
+    <text x="1670" y="106" font-size="19" font-weight="500" fill="#435c6d" text-anchor="end">邻居数分界 12 → 5　·　成都为唯一骨干站</text>
+    <text x="1670" y="58" font-size="23" font-weight="600" fill="#435c6d" text-anchor="end">A64    /    种子 42</text>
+    <line x1="48" y1="149" x2="112" y2="149" stroke="#845794" stroke-width="3.7" stroke-linecap="round" stroke-dasharray="12 6" />
+    <text x="127" y="156" font-size="19" font-weight="500" fill="#182c42" text-anchor="start">汇聚上联</text>
+    <line x1="306" y1="149" x2="370" y2="149" stroke="#197978" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="2 7" />
+    <text x="385" y="156" font-size="19" font-weight="500" fill="#182c42" text-anchor="start">本地至汇聚</text>
+    <line x1="564" y1="149" x2="628" y2="149" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+    <circle cx="596" cy="149" r="3.5" fill="#af591c" />
+    <text x="643" y="156" font-size="19" font-weight="500" fill="#182c42" text-anchor="start">共享 IX 接入</text>
+    <line x1="44" y1="179" x2="1676" y2="179" stroke="#cedae0" stroke-width="1" stroke-linecap="round" />
+    <g id="pop-adjacencies">
+      <g data-ix-a="203" data-ix-b="205" data-relation="local-aggregation">
+        <title>广州与杭州 · 本地至汇聚</title>
+        <line x1="810" y1="720" x2="1130" y2="720" stroke="#197978" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="2 7" />
+      </g>
+      <g data-ix-a="200" data-ix-b="205" data-relation="aggregation-core">
+        <title>杭州与成都 · 汇聚上联</title>
+        <line x1="1130" y1="720" x2="514" y2="479" stroke="#845794" stroke-width="3.7" stroke-linecap="round" stroke-dasharray="12 6" />
+      </g>
+      <g data-ix-a="204" data-ix-b="205" data-relation="local-aggregation">
+        <title>杭州与上海 · 本地至汇聚</title>
+        <line x1="1130" y1="720" x2="1452" y2="720" stroke="#197978" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="2 7" />
+      </g>
+      <g data-ix-a="200" data-ix-b="202" data-relation="aggregation-core">
+        <title>成都与西安 · 汇聚上联</title>
+        <line x1="514" y1="479" x2="810" y2="253" stroke="#845794" stroke-width="3.7" stroke-linecap="round" stroke-dasharray="12 6" />
+      </g>
+      <g data-ix-a="201" data-ix-b="202" data-relation="local-aggregation">
+        <title>西安与北京 · 本地至汇聚</title>
+        <line x1="810" y1="253" x2="1096" y2="479" stroke="#197978" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="2 7" />
+      </g>
+    </g>
+    <g id="ix-lans">
+      <g id="ix-200" data-ix="200">
+        <title>IX200 · 12 个客户</title>
+        <line x1="514" y1="479" x2="292" y2="479" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="180" y1="237.0" x2="180" y2="721.0" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="292" y1="479" x2="180" y2="479" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="180" cy="479" r="3.5" fill="#af591c" />
+        <g data-customer-asn="220">
+          <title>客户 AS220 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="237.0" x2="180" y2="237.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="219.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="244.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS220</text>
+        </g>
+        <circle cx="180" cy="237.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="221">
+          <title>客户 AS221 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="281.0" x2="180" y2="281.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="263.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="288.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS221</text>
+        </g>
+        <circle cx="180" cy="281.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="222">
+          <title>客户 AS222 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="325.0" x2="180" y2="325.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="307.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="332.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS222</text>
+        </g>
+        <circle cx="180" cy="325.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="223">
+          <title>客户 AS223 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="369.0" x2="180" y2="369.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="351.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="376.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS223</text>
+        </g>
+        <circle cx="180" cy="369.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="224">
+          <title>客户 AS224 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="413.0" x2="180" y2="413.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="395.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="420.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS224</text>
+        </g>
+        <circle cx="180" cy="413.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="225">
+          <title>客户 AS225 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="457.0" x2="180" y2="457.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="439.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="464.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS225</text>
+        </g>
+        <circle cx="180" cy="457.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="226">
+          <title>客户 AS226 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="501.0" x2="180" y2="501.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="483.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="508.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS226</text>
+        </g>
+        <circle cx="180" cy="501.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="227">
+          <title>客户 AS227 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="545.0" x2="180" y2="545.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="527.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="552.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS227</text>
+        </g>
+        <circle cx="180" cy="545.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="228">
+          <title>客户 AS228 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="589.0" x2="180" y2="589.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="571.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="596.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS228</text>
+        </g>
+        <circle cx="180" cy="589.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="229">
+          <title>客户 AS229 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="633.0" x2="180" y2="633.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="615.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="640.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS229</text>
+        </g>
+        <circle cx="180" cy="633.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="230">
+          <title>客户 AS230 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="677.0" x2="180" y2="677.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="659.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="684.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS230</text>
+        </g>
+        <circle cx="180" cy="677.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="231">
+          <title>客户 AS231 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="100" y1="721.0" x2="180" y2="721.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="43" y="703.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="100" y="728.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS231</text>
+        </g>
+        <circle cx="180" cy="721.0" r="3.1" fill="#af591c" />
+        <rect x="239" y="458" width="106" height="42" rx="14" fill="#fff1de" stroke="#bc733d" stroke-width="1.8" />
+        <text x="292" y="486" font-size="22" font-weight="700" fill="#6d3a14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IX200</text>
+      </g>
+      <g id="ix-201" data-ix="201">
+        <title>IX201 · 5 个客户</title>
+        <line x1="1096" y1="479" x2="1314" y2="479" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="1466" y1="373.0" x2="1466" y2="585.0" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="1314" y1="479" x2="1466" y2="479" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="1466" cy="479" r="3.5" fill="#af591c" />
+        <g data-customer-asn="232">
+          <title>客户 AS232 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1564" y1="373.0" x2="1466" y2="373.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1507" y="355.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1564" y="380.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS232</text>
+        </g>
+        <circle cx="1466" cy="373.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="233">
+          <title>客户 AS233 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1564" y1="426.0" x2="1466" y2="426.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1507" y="408.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1564" y="433.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS233</text>
+        </g>
+        <circle cx="1466" cy="426.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="234">
+          <title>客户 AS234 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1564" y1="479.0" x2="1466" y2="479.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1507" y="461.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1564" y="486.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS234</text>
+        </g>
+        <circle cx="1466" cy="479.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="235">
+          <title>客户 AS235 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1564" y1="532.0" x2="1466" y2="532.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1507" y="514.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1564" y="539.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS235</text>
+        </g>
+        <circle cx="1466" cy="532.0" r="3.1" fill="#af591c" />
+        <g data-customer-asn="236">
+          <title>客户 AS236 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1564" y1="585.0" x2="1466" y2="585.0" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1507" y="567.0" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1564" y="592.0" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS236</text>
+        </g>
+        <circle cx="1466" cy="585.0" r="3.1" fill="#af591c" />
+        <rect x="1261" y="458" width="106" height="42" rx="14" fill="#fff1de" stroke="#bc733d" stroke-width="1.8" />
+        <text x="1314" y="486" font-size="22" font-weight="700" fill="#6d3a14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IX201</text>
+      </g>
+      <g id="ix-202" data-ix="202">
+        <title>IX202 · 1 个客户</title>
+        <line x1="810" y1="253" x2="556" y2="253" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <g data-customer-asn="237">
+          <title>客户 AS237 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="398" y1="253" x2="556" y2="253" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="341" y="235" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="398" y="260" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS237</text>
+        </g>
+        <rect x="503" y="232" width="106" height="42" rx="14" fill="#fff1de" stroke="#bc733d" stroke-width="1.8" />
+        <text x="556" y="260" font-size="22" font-weight="700" fill="#6d3a14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IX202</text>
+      </g>
+      <g id="ix-203" data-ix="203">
+        <title>IX203 · 1 个客户</title>
+        <line x1="810" y1="720" x2="556" y2="720" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <g data-customer-asn="238">
+          <title>客户 AS238 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="398" y1="720" x2="556" y2="720" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="341" y="702" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="398" y="727" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS238</text>
+        </g>
+        <rect x="503" y="699" width="106" height="42" rx="14" fill="#fff1de" stroke="#bc733d" stroke-width="1.8" />
+        <text x="556" y="727" font-size="22" font-weight="700" fill="#6d3a14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IX203</text>
+      </g>
+      <g id="ix-204" data-ix="204">
+        <title>IX204 · 1 个客户</title>
+        <line x1="1452" y1="720" x2="1452" y2="852" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <g data-customer-asn="239">
+          <title>客户 AS239 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1452" y1="935" x2="1452" y2="852" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1395" y="917" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1452" y="942" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS239</text>
+        </g>
+        <rect x="1399" y="831" width="106" height="42" rx="14" fill="#fff1de" stroke="#bc733d" stroke-width="1.8" />
+        <text x="1452" y="859" font-size="22" font-weight="700" fill="#6d3a14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IX204</text>
+      </g>
+      <g id="ix-205" data-ix="205">
+        <title>IX205 · 1 个客户</title>
+        <line x1="1130" y1="720" x2="1130" y2="852" stroke="#af591c" stroke-width="2.4" stroke-linecap="round" />
+        <g data-customer-asn="240">
+          <title>客户 AS240 的 router0 与本站 edge 建立一条私有 eBGP 会话</title>
+          <line x1="1130" y1="935" x2="1130" y2="852" stroke="#af591c" stroke-width="2" stroke-linecap="round" />
+          <rect x="1073" y="917" width="114" height="36" rx="6" fill="#fff" stroke="#d6ae8c" stroke-width="1.4" />
+          <text x="1130" y="942" font-size="20" font-weight="600" fill="#573519" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">AS240</text>
+        </g>
+        <rect x="1077" y="831" width="106" height="42" rx="14" fill="#fff1de" stroke="#bc733d" stroke-width="1.8" />
+        <text x="1130" y="859" font-size="22" font-weight="700" fill="#6d3a14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">IX205</text>
+      </g>
+    </g>
+    <g id="pop-sites">
+      <g id="pop-200" data-edge="edge200" data-peer-count="12">
+        <title>成都 · 骨干 · edge200 · 12 个 eBGP 邻居</title>
+        <rect x="409" y="433" width="210" height="92" rx="13" fill="#edf4fa" stroke="#265c89" stroke-width="2.4" />
+        <text x="428" y="474" font-size="31" font-weight="700" fill="#182c42" text-anchor="start">成都</text>
+        <text x="601" y="473" font-size="17" font-weight="600" fill="#265c89" text-anchor="end">骨干</text>
+        <text x="428" y="506" font-size="17" font-weight="500" fill="#435c6d" text-anchor="start">edge200 · 12 个邻居</text>
+      </g>
+      <g id="pop-201" data-edge="edge201" data-peer-count="5">
+        <title>北京 · 本地 · edge201 · 5 个 eBGP 邻居</title>
+        <rect x="991" y="433" width="210" height="92" rx="13" fill="#eaf6f4" stroke="#197978" stroke-width="2.4" />
+        <text x="1010" y="474" font-size="31" font-weight="700" fill="#182c42" text-anchor="start">北京</text>
+        <text x="1183" y="473" font-size="17" font-weight="600" fill="#197978" text-anchor="end">本地</text>
+        <text x="1010" y="506" font-size="17" font-weight="500" fill="#435c6d" text-anchor="start">edge201 · 5 个邻居</text>
+      </g>
+      <g id="pop-202" data-edge="edge202" data-peer-count="1" data-reflectors="e202c1">
+        <title>西安 · 本地 · 汇聚 · edge202 · 1 个 eBGP 邻居 · RR e202c1</title>
+        <rect x="705" y="207" width="210" height="92" rx="13" fill="#f6f0f7" stroke="#845794" stroke-width="2.4" />
+        <text x="724" y="248" font-size="31" font-weight="700" fill="#182c42" text-anchor="start">西安</text>
+        <text x="897" y="247" font-size="17" font-weight="600" fill="#845794" text-anchor="end">本地 · 汇聚</text>
+        <text x="724" y="280" font-size="17" font-weight="500" fill="#435c6d" text-anchor="start">edge202 · 1 个邻居</text>
+      </g>
+      <g id="pop-203" data-edge="edge203" data-peer-count="1">
+        <title>广州 · 本地 · edge203 · 1 个 eBGP 邻居</title>
+        <rect x="705" y="674" width="210" height="92" rx="13" fill="#eaf6f4" stroke="#197978" stroke-width="2.4" />
+        <text x="724" y="715" font-size="31" font-weight="700" fill="#182c42" text-anchor="start">广州</text>
+        <text x="897" y="714" font-size="17" font-weight="600" fill="#197978" text-anchor="end">本地</text>
+        <text x="724" y="747" font-size="17" font-weight="500" fill="#435c6d" text-anchor="start">edge203 · 1 个邻居</text>
+      </g>
+      <g id="pop-204" data-edge="edge204" data-peer-count="1">
+        <title>上海 · 本地 · edge204 · 1 个 eBGP 邻居</title>
+        <rect x="1347" y="674" width="210" height="92" rx="13" fill="#eaf6f4" stroke="#197978" stroke-width="2.4" />
+        <text x="1366" y="715" font-size="31" font-weight="700" fill="#182c42" text-anchor="start">上海</text>
+        <text x="1539" y="714" font-size="17" font-weight="600" fill="#197978" text-anchor="end">本地</text>
+        <text x="1366" y="747" font-size="17" font-weight="500" fill="#435c6d" text-anchor="start">edge204 · 1 个邻居</text>
+      </g>
+      <g id="pop-205" data-edge="edge205" data-peer-count="1" data-reflectors="e205c2">
+        <title>杭州 · 本地 · 汇聚 · edge205 · 1 个 eBGP 邻居 · RR e205c2</title>
+        <rect x="1025" y="674" width="210" height="92" rx="13" fill="#f6f0f7" stroke="#845794" stroke-width="2.4" />
+        <text x="1044" y="715" font-size="31" font-weight="700" fill="#182c42" text-anchor="start">杭州</text>
+        <text x="1217" y="714" font-size="17" font-weight="600" fill="#845794" text-anchor="end">本地 · 汇聚</text>
+        <text x="1044" y="747" font-size="17" font-weight="500" fill="#435c6d" text-anchor="start">edge205 · 1 个邻居</text>
+      </g>
+    </g>
+    <text x="1670" y="156" font-size="19" font-weight="500" fill="#182c42" text-anchor="end">双 RR　西安 e202c1、杭州 e205c2</text>
+    <line x1="44" y1="984" x2="1676" y2="984" stroke="#cedae0" stroke-width="1" stroke-linecap="round" />
+    <text x="48" y="1017" font-size="19" font-weight="400" fill="#435c6d" text-anchor="start">每条站间邻接由两条独立的同平面链路实现。每个客户通过所属 IX 的共享局域网与 AS64 建立一条私有 eBGP 会话。</text>
+  </g>
+</svg>

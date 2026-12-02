@@ -1,0 +1,50 @@
+id: basic-a64-topology-generator
+name: Geographic PoP topology with redundant route reflectors
+description: Build a six-site transit AS and verify its 21 external BGP sessions, forwarding and InternetMap.
+runner: internet
+script: topology_generator.py
+platform: amd
+features:
+  - topology-generator
+  - ebgp-private-peering
+  - ibgp-route-reflector
+  - ospf
+  - internet-map
+  - geographic-locations
+  - traffic-observer
+compile:
+  enabled: true
+  args: [--override]
+  output: output
+  clean: [output]
+  expected:
+    - output/docker-compose.yml
+    - output/topology.json
+    - output/topology.txt
+    - output/emulator_api_server.a64.map.seed/Dockerfile
+    - output/internetmap_toplogy.a64.map.seed/Dockerfile
+    - output/internetmap_geo.a64.map.seed/Dockerfile
+    - output/traffic_observer.a64.map.seed/Dockerfile
+  timeout: 300
+build:
+  enabled: true
+  timeout: 1200
+runtime:
+  compose: output/docker-compose.yml
+  readiness:
+    - name: First and last AS64 edges, destination host and InternetMap stack are running
+      type: compose-ps
+      services:
+        - brdnode_64_edge200
+        - brdnode_64_edge205
+        - hnode_240_host_0
+        - emulator_api_server.a64.map.seed
+        - internetmap_toplogy.a64.map.seed
+        - internetmap_geo.a64.map.seed
+        - traffic_observer.a64.map.seed
+      retries: 30
+      interval: 3
+test_programs:
+  - name: Check per-IX eBGP neighbors, iBGP neighbors, inter-AS pings and both InternetMap views
+    script: test_runtime.py
+    timeout: 420

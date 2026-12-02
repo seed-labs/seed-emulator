@@ -1,0 +1,353 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="928" viewBox="0 0 1320 928" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">AS64 双平面骨干连线图</title>
+  <desc id="desc">默认种子 42。上半部分分别绘出两个平面各自的跨站链路，下半部分按站点绘出十八条站内链路。节点使用实际路由器名，连线标注实际网络名。</desc>
+  <rect x="0" y="0" width="1320" height="928" rx="0" fill="#F6F8F8" stroke="none" stroke-width="0" />
+  <text x="36" y="52" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="37" font-weight="700" text-anchor="start">AS64 双平面骨干连线图</text>
+  <text x="37" y="83" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" text-anchor="start">6 个 PoP　·　18 台路由器　·　28 条内部专网（10 条跨站、18 条站内）</text>
+  <text x="1283" y="51" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15" font-weight="500" text-anchor="end">默认种子 42</text>
+  <g transform="translate(36,104)">
+    <rect x="0" y="0" width="613" height="302" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="21" y="36" fill="#126D68" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="22" font-weight="700" text-anchor="start">平面 1  ·  跨站连线</text>
+    <text x="591" y="35" fill="#59707C" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="500" text-anchor="end">5 条专网</text>
+    <g id="pnet19" data-left="e203c1" data-right="e205c1">
+      <title>e203c1 ↔ e205c1 · pnet19 · 10.64.19.0/24</title>
+      <line x1="82" y1="248" x2="291" y2="248" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="158.71" y="240.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="186.5" y="253.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet19</text>
+    </g>
+    <g id="pnet21" data-left="e205c1" data-right="e200c1">
+      <title>e205c1 ↔ e200c1 · pnet21 · 10.64.21.0/24</title>
+      <line x1="291" y1="248" x2="526" y2="103" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="380.71" y="167.5" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="408.5" y="180.5" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet21</text>
+    </g>
+    <g id="pnet23" data-left="e205c1" data-right="e204c1">
+      <title>e205c1 ↔ e204c1 · pnet23 · 10.64.23.0/24</title>
+      <line x1="291" y1="248" x2="526" y2="248" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="380.71" y="240.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="408.5" y="253.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet23</text>
+    </g>
+    <g id="pnet25" data-left="e200c1" data-right="e202c1">
+      <title>e200c1 ↔ e202c1 · pnet25 · 10.64.25.0/24</title>
+      <line x1="526" y1="103" x2="291" y2="103" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="380.71" y="95.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="408.5" y="108.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet25</text>
+    </g>
+    <g id="pnet27" data-left="e202c1" data-right="e201c1">
+      <title>e202c1 ↔ e201c1 · pnet27 · 10.64.27.0/24</title>
+      <line x1="291" y1="103" x2="82" y2="103" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="158.71" y="95.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="186.5" y="108.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet27</text>
+    </g>
+    <g data-device="e200c1" data-rr="false">
+      <rect x="472.0" y="78.5" width="108" height="49" rx="8" fill="#EBF5F2" stroke="#126D68" stroke-width="1.5" />
+      <text x="526" y="100" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e200c1</text>
+      <text x="526" y="118" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">成都</text>
+    </g>
+    <g data-device="e201c1" data-rr="false">
+      <rect x="28.0" y="78.5" width="108" height="49" rx="8" fill="#EBF5F2" stroke="#126D68" stroke-width="1.5" />
+      <text x="82" y="100" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e201c1</text>
+      <text x="82" y="118" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">北京</text>
+    </g>
+    <g data-device="e202c1" data-rr="true">
+      <rect x="237.0" y="78.5" width="108" height="49" rx="8" fill="#EBF5F2" stroke="#9E5C12" stroke-width="2.7" />
+      <text x="291" y="100" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e202c1</text>
+      <text x="291" y="118" fill="#9E5C12" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="650" text-anchor="middle">西安  ·  RR</text>
+    </g>
+    <g data-device="e203c1" data-rr="false">
+      <rect x="28.0" y="223.5" width="108" height="49" rx="8" fill="#EBF5F2" stroke="#126D68" stroke-width="1.5" />
+      <text x="82" y="245" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e203c1</text>
+      <text x="82" y="263" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">广州</text>
+    </g>
+    <g data-device="e204c1" data-rr="false">
+      <rect x="472.0" y="223.5" width="108" height="49" rx="8" fill="#EBF5F2" stroke="#126D68" stroke-width="1.5" />
+      <text x="526" y="245" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e204c1</text>
+      <text x="526" y="263" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">上海</text>
+    </g>
+    <g data-device="e205c1" data-rr="false">
+      <rect x="237.0" y="223.5" width="108" height="49" rx="8" fill="#EBF5F2" stroke="#126D68" stroke-width="1.5" />
+      <text x="291" y="245" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e205c1</text>
+      <text x="291" y="263" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">杭州</text>
+    </g>
+  </g>
+  <g transform="translate(671,104)">
+    <rect x="0" y="0" width="613" height="302" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="21" y="36" fill="#635293" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="22" font-weight="700" text-anchor="start">平面 2  ·  跨站连线</text>
+    <text x="591" y="35" fill="#59707C" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="500" text-anchor="end">5 条专网</text>
+    <g id="pnet20" data-left="e203c2" data-right="e205c2">
+      <title>e203c2 ↔ e205c2 · pnet20 · 10.64.20.0/24</title>
+      <line x1="82" y1="248" x2="291" y2="248" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="158.71" y="240.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="186.5" y="253.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet20</text>
+    </g>
+    <g id="pnet22" data-left="e205c2" data-right="e200c2">
+      <title>e205c2 ↔ e200c2 · pnet22 · 10.64.22.0/24</title>
+      <line x1="291" y1="248" x2="526" y2="103" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="380.71" y="167.5" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="408.5" y="180.5" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet22</text>
+    </g>
+    <g id="pnet24" data-left="e205c2" data-right="e204c2">
+      <title>e205c2 ↔ e204c2 · pnet24 · 10.64.24.0/24</title>
+      <line x1="291" y1="248" x2="526" y2="248" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="380.71" y="240.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="408.5" y="253.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet24</text>
+    </g>
+    <g id="pnet26" data-left="e200c2" data-right="e202c2">
+      <title>e200c2 ↔ e202c2 · pnet26 · 10.64.26.0/24</title>
+      <line x1="526" y1="103" x2="291" y2="103" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="380.71" y="95.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="408.5" y="108.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet26</text>
+    </g>
+    <g id="pnet28" data-left="e202c2" data-right="e201c2">
+      <title>e202c2 ↔ e201c2 · pnet28 · 10.64.28.0/24</title>
+      <line x1="291" y1="103" x2="82" y2="103" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="158.71" y="95.0" width="55.58" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="186.5" y="108.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">pnet28</text>
+    </g>
+    <g data-device="e200c2" data-rr="false">
+      <rect x="472.0" y="78.5" width="108" height="49" rx="8" fill="#F1EEF8" stroke="#635293" stroke-width="1.5" />
+      <text x="526" y="100" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e200c2</text>
+      <text x="526" y="118" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">成都</text>
+    </g>
+    <g data-device="e201c2" data-rr="false">
+      <rect x="28.0" y="78.5" width="108" height="49" rx="8" fill="#F1EEF8" stroke="#635293" stroke-width="1.5" />
+      <text x="82" y="100" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e201c2</text>
+      <text x="82" y="118" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">北京</text>
+    </g>
+    <g data-device="e202c2" data-rr="false">
+      <rect x="237.0" y="78.5" width="108" height="49" rx="8" fill="#F1EEF8" stroke="#635293" stroke-width="1.5" />
+      <text x="291" y="100" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e202c2</text>
+      <text x="291" y="118" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">西安</text>
+    </g>
+    <g data-device="e203c2" data-rr="false">
+      <rect x="28.0" y="223.5" width="108" height="49" rx="8" fill="#F1EEF8" stroke="#635293" stroke-width="1.5" />
+      <text x="82" y="245" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e203c2</text>
+      <text x="82" y="263" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">广州</text>
+    </g>
+    <g data-device="e204c2" data-rr="false">
+      <rect x="472.0" y="223.5" width="108" height="49" rx="8" fill="#F1EEF8" stroke="#635293" stroke-width="1.5" />
+      <text x="526" y="245" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e204c2</text>
+      <text x="526" y="263" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="500" text-anchor="middle">上海</text>
+    </g>
+    <g data-device="e205c2" data-rr="true">
+      <rect x="237.0" y="223.5" width="108" height="49" rx="8" fill="#F1EEF8" stroke="#9E5C12" stroke-width="2.7" />
+      <text x="291" y="245" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="18" font-weight="650" text-anchor="middle">e205c2</text>
+      <text x="291" y="263" fill="#9E5C12" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="650" text-anchor="middle">杭州  ·  RR</text>
+    </g>
+  </g>
+  <text x="36" y="451" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="27" font-weight="700" text-anchor="start">站内连线</text>
+  <text x="177" y="450" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" text-anchor="start">各站的 edge 同时连接两台核心，两台核心之间也有一条直连。</text>
+  <text x="1283" y="450" fill="#9E5C12" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15" font-weight="600" text-anchor="end">双 RR　西安 e202c1（平面 1）和杭州 e205c2（平面 2）</text>
+  <g transform="translate(36,478)">
+    <rect x="0" y="0" width="404" height="180" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="17" y="30" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="650" text-anchor="start">成都  ·  IX200</text>
+    <text x="386" y="30" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="550" text-anchor="end">骨干</text>
+    <g id="pnet7" data-left="edge200" data-right="e200c1">
+      <title>edge200 ↔ e200c1 · pnet7 · 10.64.7.0/24</title>
+      <line x1="202" y1="63" x2="77" y2="139" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="117.2" y="92.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="139.5" y="105.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet7</text>
+    </g>
+    <g id="pnet8" data-left="edge200" data-right="e200c2">
+      <title>edge200 ↔ e200c2 · pnet8 · 10.64.8.0/24</title>
+      <line x1="202" y1="63" x2="327" y2="139" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="242.2" y="92.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="264.5" y="105.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet8</text>
+    </g>
+    <g id="pnet9" data-left="e200c1" data-right="e200c2">
+      <title>e200c1 ↔ e200c2 · pnet9 · 10.64.9.0/24</title>
+      <line x1="77" y1="139" x2="327" y2="139" stroke="#60717B" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="179.7" y="130.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="202.0" y="143.0" fill="#60717B" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet9</text>
+    </g>
+    <g data-device="edge200" data-rr="false">
+      <rect x="155.0" y="48.5" width="94" height="29" rx="6" fill="#F1F4F5" stroke="#476175" stroke-width="1.4" />
+      <text x="202" y="68" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">edge200</text>
+    </g>
+    <g data-device="e200c1" data-rr="false">
+      <rect x="30.0" y="124.5" width="94" height="29" rx="6" fill="#EBF5F2" stroke="#126D68" stroke-width="1.4" />
+      <text x="77" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e200c1</text>
+    </g>
+    <g data-device="e200c2" data-rr="false">
+      <rect x="280.0" y="124.5" width="94" height="29" rx="6" fill="#F1EEF8" stroke="#635293" stroke-width="1.4" />
+      <text x="327" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e200c2</text>
+    </g>
+  </g>
+  <g transform="translate(458,478)">
+    <rect x="0" y="0" width="404" height="180" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="17" y="30" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="650" text-anchor="start">北京  ·  IX201</text>
+    <text x="386" y="30" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="550" text-anchor="end">本地</text>
+    <g id="pnet16" data-left="edge201" data-right="e201c1">
+      <title>edge201 ↔ e201c1 · pnet16 · 10.64.16.0/24</title>
+      <line x1="202" y1="63" x2="77" y2="139" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="113.53999999999999" y="92.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="139.5" y="105.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet16</text>
+    </g>
+    <g id="pnet17" data-left="edge201" data-right="e201c2">
+      <title>edge201 ↔ e201c2 · pnet17 · 10.64.17.0/24</title>
+      <line x1="202" y1="63" x2="327" y2="139" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="238.54" y="92.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="264.5" y="105.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet17</text>
+    </g>
+    <g id="pnet18" data-left="e201c1" data-right="e201c2">
+      <title>e201c1 ↔ e201c2 · pnet18 · 10.64.18.0/24</title>
+      <line x1="77" y1="139" x2="327" y2="139" stroke="#60717B" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="176.04" y="130.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="202.0" y="143.0" fill="#60717B" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet18</text>
+    </g>
+    <g data-device="edge201" data-rr="false">
+      <rect x="155.0" y="48.5" width="94" height="29" rx="6" fill="#F1F4F5" stroke="#476175" stroke-width="1.4" />
+      <text x="202" y="68" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">edge201</text>
+    </g>
+    <g data-device="e201c1" data-rr="false">
+      <rect x="30.0" y="124.5" width="94" height="29" rx="6" fill="#EBF5F2" stroke="#126D68" stroke-width="1.4" />
+      <text x="77" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e201c1</text>
+    </g>
+    <g data-device="e201c2" data-rr="false">
+      <rect x="280.0" y="124.5" width="94" height="29" rx="6" fill="#F1EEF8" stroke="#635293" stroke-width="1.4" />
+      <text x="327" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e201c2</text>
+    </g>
+  </g>
+  <g transform="translate(880,478)">
+    <rect x="0" y="0" width="404" height="180" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="17" y="30" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="650" text-anchor="start">西安  ·  IX202</text>
+    <text x="386" y="30" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="550" text-anchor="end">本地 · 汇聚</text>
+    <g id="pnet13" data-left="edge202" data-right="e202c1">
+      <title>edge202 ↔ e202c1 · pnet13 · 10.64.13.0/24</title>
+      <line x1="202" y1="63" x2="77" y2="139" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="113.53999999999999" y="92.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="139.5" y="105.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet13</text>
+    </g>
+    <g id="pnet14" data-left="edge202" data-right="e202c2">
+      <title>edge202 ↔ e202c2 · pnet14 · 10.64.14.0/24</title>
+      <line x1="202" y1="63" x2="327" y2="139" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="238.54" y="92.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="264.5" y="105.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet14</text>
+    </g>
+    <g id="pnet15" data-left="e202c1" data-right="e202c2">
+      <title>e202c1 ↔ e202c2 · pnet15 · 10.64.15.0/24</title>
+      <line x1="77" y1="139" x2="327" y2="139" stroke="#60717B" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="176.04" y="130.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="202.0" y="143.0" fill="#60717B" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet15</text>
+    </g>
+    <g data-device="edge202" data-rr="false">
+      <rect x="155.0" y="48.5" width="94" height="29" rx="6" fill="#F1F4F5" stroke="#476175" stroke-width="1.4" />
+      <text x="202" y="68" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">edge202</text>
+    </g>
+    <g data-device="e202c1" data-rr="true">
+      <rect x="30.0" y="124.5" width="94" height="29" rx="6" fill="#EBF5F2" stroke="#9E5C12" stroke-width="2.7" />
+      <text x="77" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e202c1</text>
+    </g>
+    <g data-device="e202c2" data-rr="false">
+      <rect x="280.0" y="124.5" width="94" height="29" rx="6" fill="#F1EEF8" stroke="#635293" stroke-width="1.4" />
+      <text x="327" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e202c2</text>
+    </g>
+  </g>
+  <g transform="translate(36,676)">
+    <rect x="0" y="0" width="404" height="180" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="17" y="30" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="650" text-anchor="start">广州  ·  IX203</text>
+    <text x="386" y="30" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="550" text-anchor="end">本地</text>
+    <g id="pnet1" data-left="edge203" data-right="e203c1">
+      <title>edge203 ↔ e203c1 · pnet1 · 10.64.1.0/24</title>
+      <line x1="202" y1="63" x2="77" y2="139" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="117.2" y="92.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="139.5" y="105.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet1</text>
+    </g>
+    <g id="pnet2" data-left="edge203" data-right="e203c2">
+      <title>edge203 ↔ e203c2 · pnet2 · 10.64.2.0/24</title>
+      <line x1="202" y1="63" x2="327" y2="139" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="242.2" y="92.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="264.5" y="105.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet2</text>
+    </g>
+    <g id="pnet3" data-left="e203c1" data-right="e203c2">
+      <title>e203c1 ↔ e203c2 · pnet3 · 10.64.3.0/24</title>
+      <line x1="77" y1="139" x2="327" y2="139" stroke="#60717B" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="179.7" y="130.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="202.0" y="143.0" fill="#60717B" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet3</text>
+    </g>
+    <g data-device="edge203" data-rr="false">
+      <rect x="155.0" y="48.5" width="94" height="29" rx="6" fill="#F1F4F5" stroke="#476175" stroke-width="1.4" />
+      <text x="202" y="68" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">edge203</text>
+    </g>
+    <g data-device="e203c1" data-rr="false">
+      <rect x="30.0" y="124.5" width="94" height="29" rx="6" fill="#EBF5F2" stroke="#126D68" stroke-width="1.4" />
+      <text x="77" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e203c1</text>
+    </g>
+    <g data-device="e203c2" data-rr="false">
+      <rect x="280.0" y="124.5" width="94" height="29" rx="6" fill="#F1EEF8" stroke="#635293" stroke-width="1.4" />
+      <text x="327" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e203c2</text>
+    </g>
+  </g>
+  <g transform="translate(458,676)">
+    <rect x="0" y="0" width="404" height="180" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="17" y="30" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="650" text-anchor="start">上海  ·  IX204</text>
+    <text x="386" y="30" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="550" text-anchor="end">本地</text>
+    <g id="pnet10" data-left="edge204" data-right="e204c1">
+      <title>edge204 ↔ e204c1 · pnet10 · 10.64.10.0/24</title>
+      <line x1="202" y1="63" x2="77" y2="139" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="113.53999999999999" y="92.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="139.5" y="105.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet10</text>
+    </g>
+    <g id="pnet11" data-left="edge204" data-right="e204c2">
+      <title>edge204 ↔ e204c2 · pnet11 · 10.64.11.0/24</title>
+      <line x1="202" y1="63" x2="327" y2="139" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="238.54" y="92.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="264.5" y="105.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet11</text>
+    </g>
+    <g id="pnet12" data-left="e204c1" data-right="e204c2">
+      <title>e204c1 ↔ e204c2 · pnet12 · 10.64.12.0/24</title>
+      <line x1="77" y1="139" x2="327" y2="139" stroke="#60717B" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="176.04" y="130.0" width="51.92" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="202.0" y="143.0" fill="#60717B" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet12</text>
+    </g>
+    <g data-device="edge204" data-rr="false">
+      <rect x="155.0" y="48.5" width="94" height="29" rx="6" fill="#F1F4F5" stroke="#476175" stroke-width="1.4" />
+      <text x="202" y="68" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">edge204</text>
+    </g>
+    <g data-device="e204c1" data-rr="false">
+      <rect x="30.0" y="124.5" width="94" height="29" rx="6" fill="#EBF5F2" stroke="#126D68" stroke-width="1.4" />
+      <text x="77" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e204c1</text>
+    </g>
+    <g data-device="e204c2" data-rr="false">
+      <rect x="280.0" y="124.5" width="94" height="29" rx="6" fill="#F1EEF8" stroke="#635293" stroke-width="1.4" />
+      <text x="327" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e204c2</text>
+    </g>
+  </g>
+  <g transform="translate(880,676)">
+    <rect x="0" y="0" width="404" height="180" rx="10" fill="#FFFFFF" stroke="#CDD8DA" stroke-width="1" />
+    <text x="17" y="30" fill="#203747" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="650" text-anchor="start">杭州  ·  IX205</text>
+    <text x="386" y="30" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="550" text-anchor="end">本地 · 汇聚</text>
+    <g id="pnet4" data-left="edge205" data-right="e205c1">
+      <title>edge205 ↔ e205c1 · pnet4 · 10.64.4.0/24</title>
+      <line x1="202" y1="63" x2="77" y2="139" stroke="#126D68" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="117.2" y="92.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="139.5" y="105.0" fill="#126D68" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet4</text>
+    </g>
+    <g id="pnet5" data-left="edge205" data-right="e205c2">
+      <title>edge205 ↔ e205c2 · pnet5 · 10.64.5.0/24</title>
+      <line x1="202" y1="63" x2="327" y2="139" stroke="#635293" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="242.2" y="92.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="264.5" y="105.0" fill="#635293" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet5</text>
+    </g>
+    <g id="pnet6" data-left="e205c1" data-right="e205c2">
+      <title>e205c1 ↔ e205c2 · pnet6 · 10.64.6.0/24</title>
+      <line x1="77" y1="139" x2="327" y2="139" stroke="#60717B" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="179.7" y="130.0" width="44.6" height="17" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0" />
+      <text x="202.0" y="143.0" fill="#60717B" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="12" font-weight="500" text-anchor="middle">pnet6</text>
+    </g>
+    <g data-device="edge205" data-rr="false">
+      <rect x="155.0" y="48.5" width="94" height="29" rx="6" fill="#F1F4F5" stroke="#476175" stroke-width="1.4" />
+      <text x="202" y="68" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">edge205</text>
+    </g>
+    <g data-device="e205c1" data-rr="false">
+      <rect x="30.0" y="124.5" width="94" height="29" rx="6" fill="#EBF5F2" stroke="#126D68" stroke-width="1.4" />
+      <text x="77" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e205c1</text>
+    </g>
+    <g data-device="e205c2" data-rr="true">
+      <rect x="280.0" y="124.5" width="94" height="29" rx="6" fill="#F1EEF8" stroke="#9E5C12" stroke-width="2.7" />
+      <text x="327" y="144" fill="#203747" font-family="'DejaVu Sans Mono',Consolas,monospace" font-size="16" font-weight="600" text-anchor="middle">e205c2</text>
+    </g>
+  </g>
+  <text x="36" y="899" fill="#476175" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15" font-weight="450" text-anchor="start">每条线旁的 pnet 编号与仿真器一致。例如 pnet19 使用 10.64.19.0/24。上下图中同名的节点是同一台路由器。</text>
+</svg>
