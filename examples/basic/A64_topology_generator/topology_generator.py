@@ -22,7 +22,7 @@ from seedemu.containerBundle import InternetMap  # noqa: E402
 from seedemu.core import Emulator  # noqa: E402
 from seedemu.layers import Base, Ebgp, Ibgp, Ospf, PeerRelationship, Routing  # noqa: E402
 from seedemu.utilities import Makers  # noqa: E402
-from utilities import POP_ALGORITHMS, TopologyGenerator, distance_km  # noqa: E402
+from utilities import TopologyGenerator  # noqa: E402
 
 
 ASN = 64
@@ -49,7 +49,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--pops", type=int, choices=range(1, available + 1), default=available)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED,
                         help="城市随机分配和客户模拟接入位置的种子，默认 42")
-    parser.add_argument("--algorithm", choices=POP_ALGORITHMS, default="geo_des",
+    parser.add_argument("--algorithm", choices=TopologyGenerator.POP_ALGORITHMS, default="geo_des",
                         help="PoP 站间拓扑算法，默认 geo_des")
     parser.add_argument("--topology-seed", type=int, help="站间拓扑算法的随机种子")
     parser.add_argument("--planes", type=int, default=2, help="每站的平面数")
@@ -97,7 +97,7 @@ def build_emulator(pops=None, plane_num=2, mpls=False,
         customer_asns = range(next_asn, next_asn + customer_count)
         # 配置表仅有一座城市时，保留 180 公里的最大模拟半径。
         nearest = min(
-            (distance_km((lat, lon), (other_lat, other_lon))
+            (TopologyGenerator.distance_km((lat, lon), (other_lat, other_lon))
              for other_city, other_lat, other_lon in CITIES if other_city != city),
             default=math.inf,
         )

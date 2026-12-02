@@ -19,7 +19,7 @@ from seedemu.containerBundle import InternetMap  # noqa: E402
 from seedemu.core import Emulator, OptionMode, OptionRegistry  # noqa: E402
 from seedemu.layers import Base, Ebgp, Ibgp, Ospf, PeerRelationship, Routing  # noqa: E402
 from seedemu.utilities import Makers  # noqa: E402
-from utilities import POP_ALGORITHMS, TopologyGenerator  # noqa: E402
+from utilities import TopologyGenerator  # noqa: E402
 
 
 # IX 锚点依次为纬度、经度、城市名。
@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--hosts-per-as", type=int, default=2)
     parser.add_argument("--mpls", action="store_true", help="在五个 transit AS 内启用 MPLS")
     parser.add_argument("--planes", type=int, default=2, help="每个 PoP 的平面数，默认 2")
-    parser.add_argument("--algorithm", choices=POP_ALGORITHMS, default="geo_des",
+    parser.add_argument("--algorithm", choices=TopologyGenerator.POP_ALGORITHMS, default="geo_des",
                         help="五个 transit AS 使用的 PoP 站间拓扑算法，默认 geo_des")
     parser.add_argument("--topology-seed", type=int, help="各 transit AS 站间拓扑算法的随机种子")
     parser.add_argument("--override", dest="override", action="store_true", default=True)
@@ -149,9 +149,9 @@ def build_emulator(hosts_per_as=2, *, mpls=False, plane_num=2, algorithm="geo_de
     emu.addLayer(ebgp)
     emu.addLayer(Ibgp())
     emu.addLayer(Ospf())
-    topologyGenerator = TopologyGenerator(emu)
+    generator = TopologyGenerator(emu)
     for asn, edge_list in transit_edges.items():
-        topologyGenerator.topology_generate(
+        generator.topology_generate(
             asn=asn, mpls_label=mpls, plane_num=plane_num, edge_list=edge_list,
             algorithm=algorithm, seed=topology_seed,
         )

@@ -9,27 +9,28 @@
 
 ## 调用链
 
-场景用 `Makers.makeTransitAs()` 创建各 AS，传入空的内部链路表，再从返回的 AS 收集接入清单。所有 eBGP 关系声明完毕后，场景逐个 AS 调用生成器。下面以 AS2 为例。[mini_internet.py](./mini_internet.py#L89)
+场景用 `Makers.makeTransitAs()` 创建各 AS，传入空的内部链路表，再从返回的 AS 收集接入清单。所有 eBGP 关系声明完毕后，场景逐个 AS 调用生成器。下面以 AS2 为例。[mini_internet.py](./mini_internet.py)
 
 ```python
+from utilities import TopologyGenerator
+
 exchanges = [100, 101, 102, 105]
 transit = Makers.makeTransitAs(base, 2, exchanges, [])
 edge_list = [(transit.getRouter(f"r{ix}"), ix) for ix in exchanges]
 # 在此创建其他 AS，声明全部 eBGP 会话，并向 emu 登记协议层。
-topologyGenerator = TopologyGenerator(emu)
-as2 = topologyGenerator.topology_generate(asn=2, plane_num=2, edge_list=edge_list,
-                                          algorithm="geo_des", seed=None)
+generator = TopologyGenerator(emu)
+as2 = generator.topology_generate(asn=2, plane_num=2, edge_list=edge_list,
+                                  algorithm="geo_des", seed=None)
 ```
 
-下面是首次生成时的执行顺序。缩进表示上一层调用该函数。
+下列方法都定义在 `TopologyGenerator` 类中。缩进表示首次生成时的方法调用关系。[生成器源码](./utilities/topologyGenerator.py)
 
 ```text
 TopologyGenerator.topology_generate()
   get_routing_plan()         查询 Base 中这个 AS 的上次生成记录
   _resolve_attachments()     核对 edge 归属和 IX，按设备整理接入清单
   _collect_snapshot()        收集坐标、eBGP 邻居数、占用名称
-                             已生成过时在此比较输入，相同则返回原 AS
-  topologyGenerator()        按 algorithm 从 POP_ALGORITHMS 中选择站间规划函数
+  topologyGenerator()        按 algorithm 从 TopologyGenerator.POP_ALGORITHMS 中选择站间规划方法
     _group_sites()             按坐标建立 PoP 记录
     plan_geo_des()             默认算法，seed 控制汇聚站开设代价与 Core 之间的额外连线
       _classify_core_pops()    按邻居数的首个两倍落差区分 Core 和 Local
@@ -45,13 +46,13 @@ TopologyGenerator.topology_generate()
   return                     返回同一个 AutonomousSystem
 ```
 
-| 源码位置 | 审阅重点 |
+| 方法 | 审阅重点 |
 |---|---|
-| [topology_generate 方法](./utilities/pop_topology_builder.py#L243) | 入口与返回值、重复调用判断、输入采集和写入顺序。 |
-| [topologyGenerator 纯函数](./utilities/pop_topology.py) | 选择 PoP 级算法，将站间邻接展开到各平面。已有内部专线保留，新链路追加到原 AS。 |
-| [plan_routing 与 apply_routing](./utilities/rr_planner.py#L29) | 在生成阶段选好 RR 并标记设备。随后场景调用 `emu.render()`，由 SEED 原生 iBGP 或 MPLS 层生成会话配置。 |
+| `generator.topology_generate` | 采集输入，与上次生成记录比较。首次生成时创建所需设备，将新链路追加到原 AS。 |
+| `TopologyGenerator.topologyGenerator` | 按指定算法规划 PoP 邻接，并将邻接展开为每个平面的设备链路。 |
+| `plan_routing` 与 `apply_routing` | 在生成阶段选好 RR 并标记设备。随后场景调用 `emu.render()`，由 SEED 原生 iBGP 或 MPLS 层生成会话配置。 |
 
-生成后可用 `get_plan(asn)` 查看 PoP、每条链路的两端和平面。渲染后用 `get_routing_report(asn)` 查看实际配置的邻居。手工创建 edge 的场景也可直接传入 `(router, ix)` 清单。
+生成后可用 `generator.get_plan(asn)` 查看 PoP、每条链路的两端和平面。渲染后用 `generator.get_routing_report(asn)` 查看实际配置的邻居。手工创建 edge 的场景也可直接传入 `(router, ix)` 清单。
 
 ## 生成和启动 AS64 六站例子
 
@@ -134,7 +135,7 @@ docker compose -f output/docker-compose.yml exec -T brdnode_64_edge200 birdc sho
 4. **连接 Local 和汇聚站。** Local 直连最近的汇聚站，自身为代表时在本地汇聚。Local 兼汇聚站上联最近的两个不同 Core，Core 不足两个时按实际数量连接。Core 兼汇聚站复用环上相邻的 Core 作为上联，多个连边原因可以共用同一条邻接。两站且无汇聚层时直接互连。
 5. **将站间邻接展开到平面。** 每台 edge 连接本站各平面核心，站内核心两两互连。每条站间邻接在每个平面各建一条独立链路。双平面中，单条跨站链路或一台核心失效后，另一平面仍保留该对 PoP 的直接连接。[RFC 6571 §3.5](https://www.rfc-editor.org/rfc/rfc6571.html#section-3.5)
 
-物理算法也可单独调用，例如 `utilities.topologyGenerator(snapshot, plane_num=2, algorithm="geo_des", seed=3, asn=64)`。传入与仿真场景相同的 ASN、输入、算法和种子，可复现站点角色和计划链路。`get_plan(asn)` 记录 `algorithm`、`seed`，默认算法还提供各站开设代价 `site_opening_costs_km` 以及基准代价 `lambda_km`。已有 AS 内部专线在物理规划时忽略，生成后与原配置取并集。在 `render()` 前以相同输入重复调用会复用已经生成的设备和链路。[物理算法](./utilities/pop_topology.py)
+物理算法也可直接通过类调用，例如 `TopologyGenerator.topologyGenerator(snapshot, plane_num=2, algorithm="geo_des", seed=3, asn=64)`。传入与仿真场景相同的 ASN、输入、算法和种子，可复现站点角色和计划链路。`generator.get_plan(asn)` 记录 `algorithm`、`seed`，默认算法还提供各站开设代价 `site_opening_costs_km` 以及基准代价 `lambda_km`。已有 AS 内部专线在物理规划时忽略，生成后与原配置取并集。在 `render()` 前以相同输入重复调用 `generator.topology_generate(...)` 会复用已经生成的设备和链路。[物理算法](./utilities/topologyGenerator.py)
 
 ## iBGP、RR 和 MPLS
 

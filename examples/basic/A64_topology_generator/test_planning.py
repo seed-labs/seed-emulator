@@ -21,7 +21,7 @@ from seedemu.core import Emulator  # noqa: E402
 from seedemu.layers import Base, Ebgp, Ibgp, Ospf, Routing  # noqa: E402
 from seedemu.layers._bgp_metadata import get_bgp_sessions, get_mpls_ldp_intent  # noqa: E402
 from topology_generator import ASN, build_emulator  # noqa: E402
-from utilities import POP_ALGORITHMS, TopologyGenerator, topologyGenerator  # noqa: E402
+from utilities import TopologyGenerator  # noqa: E402
 
 
 def empty_scene(asn):
@@ -61,22 +61,20 @@ class PlanningTests(unittest.TestCase):
     """覆盖用户可复算的物理与控制面约束。"""
 
     def test_utility_functions_in_entrypoint(self):
-        """工具目录中定义的每个函数，包括回调方法和局部函数，都可从主入口按名查到。"""
-        documented = set(re.findall(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*",
-                                    TopologyGenerator.topology_generate.__doc__, re.ASCII))
-
-        def check(node, parents=()):
-            """按源码嵌套关系组成类、方法和局部函数的限定名。"""
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-                parents = (*parents, node.name)
-                if not isinstance(node, ast.ClassDef):
-                    self.assertIn(".".join(parents), documented)
-            for child in ast.iter_child_nodes(node):
-                check(child, parents)
+        """每个工具函数都直接定义为生成器的方法，并在主入口的调用链中列出。"""
+        names = re.findall(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*",
+                           TopologyGenerator.topology_generate.__doc__, re.ASCII)
+        documented = {name.removeprefix("TopologyGenerator.") for name in names}
 
         for path in sorted((HERE / "utilities").rglob("*.py")):
             with self.subTest(file=path.name):
-                check(ast.parse(path.read_text(encoding="utf-8")))
+                module = ast.parse(path.read_text(encoding="utf-8"))
+                class_body = {member for node in module.body if isinstance(node, ast.ClassDef)
+                              and node.name == "TopologyGenerator" for member in node.body}
+                for node in ast.walk(module):
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        self.assertIn(node, class_body, node.name)
+                        self.assertIn(node.name, documented)
 
     def test_mini_passes_ix_edges_to_generator(self):
         """检查 mini 交给生成器的算法、种子、设备接入顺序和 IX。"""
@@ -258,7 +256,7 @@ class PlanningTests(unittest.TestCase):
             with self.subTest(counts=counts):
                 edges = {name: dict(lat=0, lon=i, peer_count=degree, label=name)
                          for i, (name, degree) in enumerate(zip("ABCDEF", counts))}
-                plan = topologyGenerator({"edges": edges})
+                plan = TopologyGenerator.topologyGenerator({"edges": edges})
                 self.assertEqual({site["label"] for site in plan["pops"].values()
                                   if site["role"] == "core"}, expected)
                 self.assertEqual(plan["core_neighbor_cut"],
@@ -276,7 +274,7 @@ class PlanningTests(unittest.TestCase):
             with self.subTest(counts=counts):
                 edges = {name: dict(lat=0, lon=lon, peer_count=degree, label=name)
                          for name, lon, degree in zip("ABCDEF", (0, 1, 2, 10, 11, 12), counts)}
-                plan = topologyGenerator({"edges": edges})
+                plan = TopologyGenerator.topologyGenerator({"edges": edges})
                 sites = plan["pops"]
                 self.assertEqual({p["label"] for p in sites.values() if p["aggregation"]},
                                  {"B", "E"})
@@ -294,7 +292,7 @@ class PlanningTests(unittest.TestCase):
             with self.subTest(size=size):
                 edges = {name: dict(lat=lat, lon=lon, peer_count=1, label=name)
                          for name, (lat, lon) in zip("ABCDEF", points[:size])}
-                plan = topologyGenerator({"edges": edges})
+                plan = TopologyGenerator.topologyGenerator({"edges": edges})
                 sites = plan["pops"]
                 self.assertEqual((plan["algorithm"], plan["seed"]), ("geo_des", None))
                 self.assertTrue(all(p["role"] == "core" for p in sites.values()))
@@ -315,7 +313,7 @@ class PlanningTests(unittest.TestCase):
         """同 AS、算法和 seed 可复现；候选弦可选可不选，随机开设代价保持在基准范围内。"""
         edges = {name: dict(lat=0, lon=lon, label=name, peer_count=2)
                  for name, lon in zip("ABCDEF", (0, 1, 20, 21, 40, 41))}
-        baseline = topologyGenerator({"edges": edges}, asn=2)
+        baseline = TopologyGenerator.topologyGenerator({"edges": edges}, asn=2)
         base_cost = baseline["lambda_km"]
         self.assertEqual(baseline["site_opening_costs_km"],
                          dict.fromkeys(baseline["pops"], base_cost))
@@ -324,7 +322,8 @@ class PlanningTests(unittest.TestCase):
         observed = []
         rng_state = random.getstate()
         for seed in range(16):
-            plan = topologyGenerator({"edges": edges}, algorithm="geo_des", asn=2, seed=seed)
+            plan = TopologyGenerator.topologyGenerator(
+                {"edges": edges}, algorithm="geo_des", asn=2, seed=seed)
             self.assertEqual(plan["seed"], seed)
             self.assertEqual(plan["lambda_km"], base_cost)
             costs = plan["site_opening_costs_km"]
@@ -347,9 +346,10 @@ class PlanningTests(unittest.TestCase):
             observed.append(chords)
             if seed == 0:
                 reversed_edges = dict(reversed(edges.items()))
-                self.assertEqual(plan, topologyGenerator({"edges": reversed_edges}, asn=2, seed=0))
+                self.assertEqual(plan, TopologyGenerator.topologyGenerator(
+                    {"edges": reversed_edges}, asn=2, seed=0))
                 self.assertNotEqual(costs, baseline["site_opening_costs_km"])
-                other = topologyGenerator({"edges": edges}, asn=3, seed=0)
+                other = TopologyGenerator.topologyGenerator({"edges": edges}, asn=3, seed=0)
                 self.assertNotEqual(costs, other["site_opening_costs_km"])
         self.assertEqual(random.getstate(), rng_state)
         self.assertEqual(set.union(*observed), candidates)
@@ -372,7 +372,7 @@ class PlanningTests(unittest.TestCase):
             left, right = sorted(sites)
             return {"pop_links": [dict(left=left, right=right, reasons=["test-pair"])]}
 
-        with patch.dict(POP_ALGORITHMS, pair=connect_pair):
+        with patch.dict(TopologyGenerator.POP_ALGORITHMS, pair=connect_pair):
             for order in (edges, list(reversed(edges))):
                 result = builder.topology_generate(2, edge_list=order, algorithm="pair", seed=0)
                 self.assertIs(result, system)
