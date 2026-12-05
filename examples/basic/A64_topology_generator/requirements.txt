@@ -1,2 +1,2 @@
-# 生成 DS3 线性规划所需的数值计算依赖（另需仓库的 SEED 环境）。
+# SciPy provides the linear programming solver for the DS3 topology model.
 scipy>=1.11,<2

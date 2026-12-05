@@ -27,6 +27,8 @@ class Network(Printable, Registrable, Vertex):
     __d_latency: int       # in ms
     __d_bandwidth: int     # in bps
     __d_drop: float        # percentage
+    __bandwidthType: str | None = None
+    __label: dict[str, str] | None = None
 
     __mtu: int
 
@@ -121,6 +123,28 @@ class Network(Printable, Registrable, Vertex):
         @returns mtu.
         """
         return self.__mtu
+
+    def setBandwidthType(self, bandwidth_type: str | None = None) -> Network:
+        """Set the link medium to fiber or copper, or pass None to clear it."""
+        if bandwidth_type not in (None, "fiber", "copper"):
+            raise ValueError("Link medium must be 'fiber', 'copper', or None")
+        self.__bandwidthType = bandwidth_type
+        return self
+
+    def getBandwidthType(self) -> str | None:
+        """Return the link medium, or None if it is unset."""
+        return self.__bandwidthType
+
+    def setLabel(self, key: str, value: str) -> Network:
+        """Set a network label for the compiler to export as metadata."""
+        self.getLabel()[key] = value
+        return self
+
+    def getLabel(self) -> dict[str, str]:
+        """Return this network's label dictionary, creating it on first use."""
+        if self.__label is None:
+            self.__label = {}
+        return self.__label
 
     def setDefaultLinkProperties(self, latency: int = 0, bandwidth: int = 0, packetDrop: float = 0) -> Network:
         """!

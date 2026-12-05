@@ -2,3 +2,4 @@ from .Makers import *
 from .BuildtimeDocker import BuildtimeDockerFile, BuildtimeDockerImage, BuildtimeDockerContainer
 from .AutonomousSystemTopology import AutonomousSystemTopology, AutonomousSystemTopologyGenerator, TopologyGenerationError
 from .AutonomousSystemLocation import AutonomousSystemLocationGenerator, LocationGenerationError
+from .NetworkTopology import NetworkTopology, DS3Topology

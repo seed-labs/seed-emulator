@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""保留 B00 的对外 BGP 关系，按 IX 位置为五个 transit AS 生成内部拓扑。"""
+"""Build five transit AS backbones from IX weights and locations using B00's eBGP peerings."""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 import sys
-
-import yaml
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[2]
@@ -18,11 +16,10 @@ from seedemu.compiler import Docker, Platform  # noqa: E402
 from seedemu.containerBundle import InternetMap  # noqa: E402
 from seedemu.core import Emulator, OptionMode, OptionRegistry  # noqa: E402
 from seedemu.layers import Base, Ebgp, Ibgp, Ospf, PeerRelationship, Routing  # noqa: E402
-from seedemu.utilities import Makers  # noqa: E402
-from utilities import TopologyGenerator  # noqa: E402
+from seedemu.utilities import DS3Topology, Makers  # noqa: E402
 
 
-# IX 锚点依次为纬度、经度、城市名。
+# Each IX location is a (latitude, longitude, city) tuple.
 IX_LOCATIONS = {
     100: (30.5728, 104.0668, "Chengdu"),
     101: (39.9042, 116.4074, "Beijing"),
@@ -31,56 +28,63 @@ IX_LOCATIONS = {
     104: (31.2304, 121.4737, "Shanghai"),
     105: (30.2741, 120.1551, "Hangzhou"),
 }
+# Each transit AS compares the weights of the IXes it connects to.
+IX_WEIGHTS = {100: 12, 101: 5, 102: 1, 103: 1, 104: 1, 105: 1}
+# IXes omitted here use the default link medium (None).
+IX_MEDIA = {100: "fiber", 101: "copper"}
 DEFAULT_OUTPUT = SCRIPT_DIR / "output-mini-internet"
+TOPOLOGY_MODELS = {"ds3": DS3Topology, "geo_des": DS3Topology}
 
 
 def parse_args() -> argparse.Namespace:
-    """读取原 B00 运行参数，以及 transit AS 的 MPLS 和平面数选项。"""
+    """Parse the platform, output, and transit topology options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("legacy_platform", nargs="?", choices=["amd", "arm"])
     parser.add_argument("--platform", choices=["amd", "arm"])
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--dumpfile")
     parser.add_argument("--hosts-per-as", type=int, default=2)
-    parser.add_argument("--mpls", action="store_true", help="在五个 transit AS 内启用 MPLS")
-    parser.add_argument("--planes", type=int, default=2, help="每个 PoP 的平面数，默认 2")
-    parser.add_argument("--algorithm", choices=TopologyGenerator.POP_ALGORITHMS, default="geo_des",
-                        help="五个 transit AS 使用的 PoP 站间拓扑算法，默认 geo_des")
-    parser.add_argument("--topology-seed", type=int, help="各 transit AS 站间拓扑算法的随机种子")
+    parser.add_argument("--algorithm", choices=TOPOLOGY_MODELS, default="ds3",
+                        help="inter-PoP topology model (geo_des is an alias for ds3)")
+    parser.add_argument("--topology-seed", type=int, help="random seed for inter-PoP links")
+    parser.add_argument("--planes", type=int, default=2, help="planes per PoP (default 2)")
+    parser.add_argument("--rr-num", type=int,
+                        help="route reflectors per AS (default based on PoP count, 0 for full mesh)")
     parser.add_argument("--override", dest="override", action="store_true", default=True)
     parser.add_argument("--no-override", dest="override", action="store_false")
     parser.add_argument("--skip-render", dest="render", action="store_false", default=True,
-                        help="仅生成物理计划；可配合 --dumpfile 导出未渲染的仿真器")
+                        help="stop before rendering (use --dumpfile to save the emulator)")
     args = parser.parse_args()
     args.platform = args.platform or args.legacy_platform or "amd"
     return args
 
 
 def resolve_platform(name: str) -> Platform:
-    """将平台参数转换为 Docker 编译器所需的枚举值。"""
+    """Map the command-line architecture to a Docker compiler platform."""
     return Platform.AMD64 if name == "amd" else Platform.ARM64
 
 
-def build_emulator(hosts_per_as=2, *, mpls=False, plane_num=2, algorithm="geo_des",
-                   topology_seed=None) -> Emulator:
-    """创建六个 IX，在外部会话登记完成后生成五个 transit AS 的内部拓扑。"""
+def build_emulator(hosts_per_as=2, *, plane_num=2, model=None, topology_seed=None,
+                   rr_num=None) -> Emulator:
+    """Configure six IXes and generate a backbone for each of the five transit ASes."""
     emu = Emulator()
     ebgp = Ebgp()
     base = Base()
 
     for ix, (lat, lon, city) in IX_LOCATIONS.items():
-        exchange = base.createInternetExchange(ix)
-        exchange.getPeeringLan().setDisplayName(f"{city}-IX{ix}")
+        exchange = base.createInternetExchange(ix).setWeight(IX_WEIGHTS[ix])
+        lan = exchange.getPeeringLan()
+        lan.setDisplayName(f"{city}-IX{ix}")
+        lan.setLabel("geo.lat", f"{lat:.6f}")
+        lan.setLabel("geo.lon", f"{lon:.6f}")
+        lan.setBandwidthType(IX_MEDIA.get(ix))
+        lan.setDisplayName(city)
         server = exchange.getRouteServerNode()
         server.setGeo(lat, lon, city)
         server.setLabel("geo.lat", f"{lat:.6f}")
         server.setLabel("geo.lon", f"{lon:.6f}")
-        server.setLabel("geo.city", city)
-        server.setLabel("geo.anchor_ix", str(ix))
-        server.setLabel("geo.anchor_lat", f"{lat:.6f}")
-        server.setLabel("geo.anchor_lon", f"{lon:.6f}")
 
-    # 此时只创建 IX 边缘路由器，内部链路留到 eBGP 关系声明后生成。
+    # Create the IX-facing routers before the model adds each AS's internal links.
     transit_exchanges = {
         2: [100, 101, 102, 105],
         3: [100, 103, 104, 105],
@@ -88,12 +92,11 @@ def build_emulator(hosts_per_as=2, *, mpls=False, plane_num=2, algorithm="geo_de
         11: [102, 105],
         12: [101, 104],
     }
-    transit_edges = {}
     for asn, exchanges in transit_exchanges.items():
-        transit = Makers.makeTransitAs(base, asn, exchanges, [])
-        transit_edges[asn] = [(transit.getRouter(f"r{ix}"), ix) for ix in exchanges]
+        ix_locations = {ix: IX_LOCATIONS[ix] for ix in exchanges}
+        Makers.makeTransitAsWithLocation(base, asn, ix_locations)
 
-    # B00 的十二个 stub AS 仍然接入原先的 IX。
+    # Connect the twelve B00 stub ASes to their original IXes.
     Makers.makeStubAsWithHosts(emu, base, 150, 100, hosts_per_as)
     Makers.makeStubAsWithHosts(emu, base, 151, 100, hosts_per_as)
     Makers.makeStubAsWithHosts(emu, base, 152, 101, hosts_per_as)
@@ -107,7 +110,7 @@ def build_emulator(hosts_per_as=2, *, mpls=False, plane_num=2, algorithm="geo_de
     Makers.makeStubAsWithHosts(emu, base, 170, 105, hosts_per_as)
     Makers.makeStubAsWithHosts(emu, base, 171, 105, hosts_per_as)
 
-    # B00 的额外主机使用固定地址和两个运行时内核配置。
+    # Preserve the extra B00 host's fixed address and runtime kernel settings.
     as154 = base.getAutonomousSystem(154)
     new_host = as154.createHost("host_new").joinNetwork("net0", address="10.154.0.129")
     o = OptionRegistry().sysctl_netipv4_conf_rp_filter(
@@ -119,13 +122,13 @@ def build_emulator(hosts_per_as=2, *, mpls=False, plane_num=2, algorithm="geo_de
     o = OptionRegistry().sysctl_netipv4_udp_rmem_min(5000, mode=OptionMode.RUN_TIME)
     new_host.setOption(o)
 
-    # B00 的路由服务器会话。
+    # Route server sessions from B00.
     ebgp.addRsPeers(100, [2, 3, 4])
     ebgp.addRsPeers(102, [2, 4])
     ebgp.addRsPeers(104, [3, 4])
     ebgp.addRsPeers(105, [2, 3])
 
-    # B00 的私有提供商与客户会话。
+    # Private provider-customer sessions from B00.
     ebgp.addPrivatePeerings(100, [2], [150, 151], PeerRelationship.Provider)
     ebgp.addPrivatePeerings(100, [3], [150], PeerRelationship.Provider)
 
@@ -149,12 +152,14 @@ def build_emulator(hosts_per_as=2, *, mpls=False, plane_num=2, algorithm="geo_de
     emu.addLayer(ebgp)
     emu.addLayer(Ibgp())
     emu.addLayer(Ospf())
-    generator = TopologyGenerator(emu)
-    for asn, edge_list in transit_edges.items():
-        generator.topology_generate(
-            asn=asn, mpls_label=mpls, plane_num=plane_num, edge_list=edge_list,
-            algorithm=algorithm, seed=topology_seed,
+    if model is None:
+        model = DS3Topology()
+    for asn in transit_exchanges:
+        transit = base.getAutonomousSystem(asn)
+        transit.generateNetworkTopology(
+            model=model, plane_num=plane_num, topologySeed=topology_seed,
         )
+        transit.generateRRTopology(rr_num)
     return emu
 
 
@@ -166,25 +171,24 @@ def run(
     override=True,
     render=True,
     *,
-    mpls=False,
     plane_num=2,
-    algorithm="geo_des",
+    model=None,
     topology_seed=None,
+    rr_num=None,
 ):
-    """导出可复用的仿真器，或渲染并编译带标准 InternetMap 的 Docker 场景。"""
-    emu = build_emulator(hosts_per_as, mpls=mpls, plane_num=plane_num,
-                         algorithm=algorithm, topology_seed=topology_seed)
+    """Save the emulator or render and compile the Docker deployment with InternetMap."""
+    emu = build_emulator(hosts_per_as, plane_num=plane_num, model=model,
+                         topology_seed=topology_seed, rr_num=rr_num)
     if dumpfile is not None:
         emu.dump(dumpfile)
         return
-
     if not render:
-        print(f"已使用 {algorithm} 生成五个 transit AS 的物理拓扑。")
         return
+
     emu.render()
 
     docker = Docker(platform=platform)
-    # 标准 InternetMap 依次使用采集、拓扑图和地理图端口。
+    # Ports for the traffic collector, topology view, and geographic view.
     internet_map_bundle = InternetMap(emu, ".map.seed")
     internet_map_bundle.setPorts([8081, 8082, 8083])
     docker.addContainerBundle(internet_map_bundle)
@@ -192,20 +196,9 @@ def run(
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     emu.compile(docker, str(output_dir), override=override)
 
-    # depends_on 管理启动顺序，additional_contexts 告诉 Compose 先构建节点所用的基础镜像。
-    compose_path = output_dir / "docker-compose.yml"
-    compose = yaml.safe_load(compose_path.read_text(encoding="utf-8"))
-    services = compose["services"]
-    for service in services.values():
-        bases = {dep: f"service:{dep}" for dep in service.get("depends_on", [])
-                 if services[dep].get("image") == dep}
-        if bases and isinstance(service.get("build"), str):
-            service["build"] = {"context": service["build"], "additional_contexts": bases}
-    compose_path.write_text(yaml.safe_dump(compose, sort_keys=False), encoding="utf-8")
-
 
 def main() -> int:
-    """按命令行参数创建地理位置固定的 mini Internet 拓扑。"""
+    """Build the mini Internet using the requested topology and platform."""
     args = parse_args()
     run(
         dumpfile=args.dumpfile,
@@ -214,10 +207,10 @@ def main() -> int:
         platform=resolve_platform(args.platform),
         override=args.override,
         render=args.render,
-        mpls=args.mpls,
         plane_num=args.planes,
-        algorithm=args.algorithm,
+        model=TOPOLOGY_MODELS[args.algorithm](),
         topology_seed=args.topology_seed,
+        rr_num=args.rr_num,
     )
     return 0
 

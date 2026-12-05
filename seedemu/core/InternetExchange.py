@@ -18,6 +18,7 @@ class InternetExchange(Printable, Configurable):
     __net: Network
     __rs: Node
     __name: str
+    __weight: int = 1
 
     def __init__(self, id: int, prefix: str = "auto", aac: AddressAssignmentConstraint = None, create_rs = True, rsAddress = None):
         """!
@@ -72,6 +73,17 @@ class InternetExchange(Printable, Configurable):
         @returns Peering network.
         """
         return self.__net
+
+    def setWeight(self, weight: int) -> "InternetExchange":
+        """Set the nonnegative weight that connected ASes use to classify their PoPs."""
+        if type(weight) is not int or weight < 0:
+            raise ValueError("IX weight must be a nonnegative integer")
+        self.__weight = weight
+        return self
+
+    def getWeight(self) -> int:
+        """Return the IX topology weight, which defaults to 1."""
+        return self.__weight
 
     def getRouteServerNode(self) -> Node:
         """!
