@@ -32,6 +32,7 @@ can be run through `seedemu.testing`.
 | `A21_shadow_internet` | Demonstrates a shadow Internet topology for experimenting with a larger emulated Internet structure. |
 | `A62_route_reflector` | Demonstrates route-reflector use in transit ASes and compares iBGP designs with and without route reflection. |
 | `A63_control_plane_regression` | Provides a compact regression example covering BIRD route servers, mixed BIRD/FRR routers, route reflectors, ExaBGP binding, and MPLS/LDP readiness. |
+| [A64_topology_generator](./A64_topology_generator/README.md) | Generate dual-plane backbones for the five transit ASes of a mini Internet using IX weights and PoP locations, with route reflectors for the larger ASes. |
 
 ## Running Tested Examples
 

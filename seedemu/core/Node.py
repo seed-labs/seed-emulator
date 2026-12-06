@@ -570,6 +570,10 @@ class Node(Printable, Registrable, Configurable, Vertex, Customizable):
 
         return self
 
+    def _getPendingNetworkNames(self) -> tuple[str, ...]:
+        """Return the network names requested by joinNetwork() before configuration."""
+        return tuple(name for name, _ in self.__pending_nets)
+
     def updateNetwork(self, netname:str, address: str= "auto") -> Node:
         """!
         @brief Update connection of the node to a network.
