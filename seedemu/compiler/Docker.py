@@ -715,6 +715,11 @@ class Docker(Compiler):
             value = net.getPrefix()
         )
 
+        labels += DockerCompilerFileTemplates['compose_label_meta'].format(
+            key = 'bandwidth.type',
+            value = net.getBandwidthType()
+        )
+
         if net.getDisplayName() != None:
             labels += DockerCompilerFileTemplates['compose_label_meta'].format(
                 key = 'displayname',
@@ -725,6 +730,12 @@ class Docker(Compiler):
             labels += DockerCompilerFileTemplates['compose_label_meta'].format(
                 key = 'description',
                 value = net.getDescription()
+            )
+
+        for key, value in net.getLabel().items():
+            labels += DockerCompilerFileTemplates['compose_label_meta'].format(
+                key = key,
+                value = value
             )
 
         return labels

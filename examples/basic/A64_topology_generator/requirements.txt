@@ -1,0 +1,2 @@
+# SciPy provides the linear programming solver for the DS3 topology model.
+scipy>=1.11,<2
