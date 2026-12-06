@@ -7,7 +7,7 @@ with open(Path(__file__).parent / "README.md", "r", encoding="utf-8") as readme:
 
 setuptools.setup(
     name = "seedemu",
-    version = "2.0.0",
+    version = "2.0.1",
     author = "Wenliang Du",
     author_email = "wenliangdu@zju.edu.cn",
     description = "SEED Internet Emulator",
