@@ -1,0 +1,1136 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "national-multimodal-v1",
+  "cities": [
+    {
+      "id": "beijing",
+      "name": "北京",
+      "location": {
+        "lat": 39.9,
+        "lon": 116.41
+      },
+      "asn": 4200000001
+    },
+    {
+      "id": "changchun",
+      "name": "长春",
+      "location": {
+        "lat": 43.82,
+        "lon": 125.32
+      },
+      "asn": 4200000002
+    },
+    {
+      "id": "changsha",
+      "name": "长沙",
+      "location": {
+        "lat": 28.23,
+        "lon": 112.94
+      },
+      "asn": 4200000003
+    },
+    {
+      "id": "chengdu",
+      "name": "成都",
+      "location": {
+        "lat": 30.66,
+        "lon": 104.07
+      },
+      "asn": 4200000004
+    },
+    {
+      "id": "chongqing",
+      "name": "重庆",
+      "location": {
+        "lat": 29.56,
+        "lon": 106.55
+      },
+      "asn": 4200000005
+    },
+    {
+      "id": "dalian",
+      "name": "大连",
+      "location": {
+        "lat": 38.91,
+        "lon": 121.62
+      },
+      "asn": 4200000006
+    },
+    {
+      "id": "fuzhou",
+      "name": "福州",
+      "location": {
+        "lat": 26.08,
+        "lon": 119.3
+      },
+      "asn": 4200000007
+    },
+    {
+      "id": "guangzhou",
+      "name": "广州",
+      "location": {
+        "lat": 23.13,
+        "lon": 113.26
+      },
+      "asn": 4200000008
+    },
+    {
+      "id": "guiyang",
+      "name": "贵阳",
+      "location": {
+        "lat": 26.65,
+        "lon": 106.71
+      },
+      "asn": 4200000009
+    },
+    {
+      "id": "haerbin",
+      "name": "哈尔滨",
+      "location": {
+        "lat": 45.8,
+        "lon": 126.53
+      },
+      "asn": 4200000010
+    },
+    {
+      "id": "haikou",
+      "name": "海口",
+      "location": {
+        "lat": 20.04,
+        "lon": 110.2
+      },
+      "asn": 4200000011
+    },
+    {
+      "id": "hangzhou",
+      "name": "杭州",
+      "location": {
+        "lat": 30.27,
+        "lon": 120.16
+      },
+      "asn": 4200000012
+    },
+    {
+      "id": "hefei",
+      "name": "合肥",
+      "location": {
+        "lat": 31.86,
+        "lon": 117.27
+      },
+      "asn": 4200000013
+    },
+    {
+      "id": "hhht",
+      "name": "呼和浩特",
+      "location": {
+        "lat": 40.84,
+        "lon": 111.75
+      },
+      "asn": 4200000014
+    },
+    {
+      "id": "jinan",
+      "name": "济南",
+      "location": {
+        "lat": 36.65,
+        "lon": 117.12
+      },
+      "asn": 4200000015
+    },
+    {
+      "id": "kunming",
+      "name": "昆明",
+      "location": {
+        "lat": 24.88,
+        "lon": 102.83
+      },
+      "asn": 4200000016
+    },
+    {
+      "id": "lanzhou",
+      "name": "兰州",
+      "location": {
+        "lat": 36.06,
+        "lon": 103.83
+      },
+      "asn": 4200000017
+    },
+    {
+      "id": "lasa",
+      "name": "拉萨",
+      "location": {
+        "lat": 29.65,
+        "lon": 91.11
+      },
+      "asn": 4200000018
+    },
+    {
+      "id": "nanchang",
+      "name": "南昌",
+      "location": {
+        "lat": 28.68,
+        "lon": 115.86
+      },
+      "asn": 4200000019
+    },
+    {
+      "id": "naning",
+      "name": "南宁",
+      "location": {
+        "lat": 22.82,
+        "lon": 108.37
+      },
+      "asn": 4200000020
+    },
+    {
+      "id": "nanjing",
+      "name": "南京",
+      "location": {
+        "lat": 32.06,
+        "lon": 118.8
+      },
+      "asn": 4200000021
+    },
+    {
+      "id": "ningbo",
+      "name": "宁波",
+      "location": {
+        "lat": 29.87,
+        "lon": 121.55
+      },
+      "asn": 4200000022
+    },
+    {
+      "id": "qingdao",
+      "name": "青岛",
+      "location": {
+        "lat": 36.07,
+        "lon": 120.38
+      },
+      "asn": 4200000023
+    },
+    {
+      "id": "shanghai",
+      "name": "上海",
+      "location": {
+        "lat": 31.23,
+        "lon": 121.47
+      },
+      "asn": 4200000024
+    },
+    {
+      "id": "shenyang",
+      "name": "沈阳",
+      "location": {
+        "lat": 41.8,
+        "lon": 123.43
+      },
+      "asn": 4200000025
+    },
+    {
+      "id": "shenzhen",
+      "name": "深圳",
+      "location": {
+        "lat": 22.55,
+        "lon": 114.06
+      },
+      "asn": 4200000026
+    },
+    {
+      "id": "sjz",
+      "name": "石家庄",
+      "location": {
+        "lat": 38.04,
+        "lon": 114.51
+      },
+      "asn": 4200000027
+    },
+    {
+      "id": "suzhou",
+      "name": "苏州",
+      "location": {
+        "lat": 31.3,
+        "lon": 120.59
+      },
+      "asn": 4200000028
+    },
+    {
+      "id": "taiyuan",
+      "name": "太原",
+      "location": {
+        "lat": 37.87,
+        "lon": 112.55
+      },
+      "asn": 4200000029
+    },
+    {
+      "id": "tianjin",
+      "name": "天津",
+      "location": {
+        "lat": 39.12,
+        "lon": 117.2
+      },
+      "asn": 4200000030
+    },
+    {
+      "id": "wlmq",
+      "name": "乌鲁木齐",
+      "location": {
+        "lat": 43.83,
+        "lon": 87.62
+      },
+      "asn": 4200000031
+    },
+    {
+      "id": "wuhan",
+      "name": "武汉",
+      "location": {
+        "lat": 30.59,
+        "lon": 114.3
+      },
+      "asn": 4200000032
+    },
+    {
+      "id": "xiamen",
+      "name": "厦门",
+      "location": {
+        "lat": 24.48,
+        "lon": 118.09
+      },
+      "asn": 4200000033
+    },
+    {
+      "id": "xian",
+      "name": "西安",
+      "location": {
+        "lat": 34.34,
+        "lon": 108.94
+      },
+      "asn": 4200000034
+    },
+    {
+      "id": "xining",
+      "name": "西宁",
+      "location": {
+        "lat": 36.62,
+        "lon": 101.78
+      },
+      "asn": 4200000035
+    },
+    {
+      "id": "xuchang",
+      "name": "许昌",
+      "location": {
+        "lat": 34.03,
+        "lon": 113.85
+      },
+      "asn": 4200000036
+    },
+    {
+      "id": "yinchuan",
+      "name": "银川",
+      "location": {
+        "lat": 38.49,
+        "lon": 106.23
+      },
+      "asn": 4200000037
+    },
+    {
+      "id": "zhengzhou",
+      "name": "郑州",
+      "location": {
+        "lat": 34.75,
+        "lon": 113.62
+      },
+      "asn": 4200000038
+    },
+    {
+      "id": "zhuhai",
+      "name": "珠海",
+      "location": {
+        "lat": 22.27,
+        "lon": 113.55
+      },
+      "asn": 4200000039
+    },
+    {
+      "id": "zjk",
+      "name": "张家口",
+      "location": {
+        "lat": 40.77,
+        "lon": 114.89
+      },
+      "asn": 4200000040
+    }
+  ],
+  "underlay_links": [
+    {
+      "id": "link-001",
+      "from_city": "beijing",
+      "to_city": "chengdu",
+      "bidirectional": true,
+      "distance_km": 1517.5753563592982,
+      "configured_delay_ms": 25.191751,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-002",
+      "from_city": "beijing",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 1052.730660545327,
+      "configured_delay_ms": 17.475329,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 2,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-003",
+      "from_city": "beijing",
+      "to_city": "nanjing",
+      "bidirectional": true,
+      "distance_km": 898.2060586956104,
+      "configured_delay_ms": 14.910221,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-004",
+      "from_city": "beijing",
+      "to_city": "guangzhou",
+      "bidirectional": true,
+      "distance_km": 1888.5890810082842,
+      "configured_delay_ms": 31.350579,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-005",
+      "from_city": "chengdu",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 979.6940952254344,
+      "configured_delay_ms": 16.262922,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 2,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-006",
+      "from_city": "chengdu",
+      "to_city": "nanjing",
+      "bidirectional": true,
+      "distance_km": 1406.4427222666268,
+      "configured_delay_ms": 23.346949,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-007",
+      "from_city": "chengdu",
+      "to_city": "guangzhou",
+      "bidirectional": true,
+      "distance_km": 1237.6371888458373,
+      "configured_delay_ms": 20.544777,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-008",
+      "from_city": "nanjing",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 456.7064753321776,
+      "configured_delay_ms": 7.581327,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
+      "id": "link-009",
+      "from_city": "guangzhou",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 836.3105533457664,
+      "configured_delay_ms": 13.882755,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 4
+      }
+    },
+    {
+      "id": "link-010",
+      "from_city": "guangzhou",
+      "to_city": "nanjing",
+      "bidirectional": true,
+      "distance_km": 1132.4131623893288,
+      "configured_delay_ms": 18.798058,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 4
+      }
+    },
+    {
+      "id": "link-011",
+      "from_city": "beijing",
+      "to_city": "tianjin",
+      "bidirectional": true,
+      "distance_km": 102.79733614865243,
+      "configured_delay_ms": 1.706436,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-012",
+      "from_city": "nanjing",
+      "to_city": "tianjin",
+      "bidirectional": true,
+      "distance_km": 820.1134733471613,
+      "configured_delay_ms": 13.613884,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-013",
+      "from_city": "nanjing",
+      "to_city": "shanghai",
+      "bidirectional": true,
+      "distance_km": 269.6602300989035,
+      "configured_delay_ms": 4.47636,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 6,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-014",
+      "from_city": "guangzhou",
+      "to_city": "shanghai",
+      "bidirectional": true,
+      "distance_km": 1211.8906111974916,
+      "configured_delay_ms": 20.117384,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-015",
+      "from_city": "hefei",
+      "to_city": "nanjing",
+      "bidirectional": true,
+      "distance_km": 150.49415197280413,
+      "configured_delay_ms": 2.498203,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 7
+      }
+    },
+    {
+      "id": "link-016",
+      "from_city": "hefei",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 309.5801819154652,
+      "configured_delay_ms": 5.139031,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 2,
+        "to": 5
+      }
+    },
+    {
+      "id": "link-017",
+      "from_city": "guangzhou",
+      "to_city": "shenzhen",
+      "bidirectional": true,
+      "distance_km": 104.20298872641068,
+      "configured_delay_ms": 1.72977,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 6,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-018",
+      "from_city": "shenzhen",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 895.4234841176199,
+      "configured_delay_ms": 14.86403,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 2,
+        "to": 6
+      }
+    },
+    {
+      "id": "link-019",
+      "from_city": "changsha",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 294.409774575018,
+      "configured_delay_ms": 4.887202,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 7
+      }
+    },
+    {
+      "id": "link-020",
+      "from_city": "changsha",
+      "to_city": "guangzhou",
+      "bidirectional": true,
+      "distance_km": 567.8867038705182,
+      "configured_delay_ms": 9.426919,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 2,
+        "to": 7
+      }
+    },
+    {
+      "id": "link-021",
+      "from_city": "chengdu",
+      "to_city": "chongqing",
+      "bidirectional": true,
+      "distance_km": 268.7464275537839,
+      "configured_delay_ms": 4.461191,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-022",
+      "from_city": "chongqing",
+      "to_city": "wuhan",
+      "bidirectional": true,
+      "distance_km": 754.6699960355126,
+      "configured_delay_ms": 12.527522,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 2,
+        "to": 8
+      }
+    },
+    {
+      "id": "link-023",
+      "from_city": "beijing",
+      "to_city": "xian",
+      "bidirectional": true,
+      "distance_km": 905.4121442687308,
+      "configured_delay_ms": 15.029842,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 6,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-024",
+      "from_city": "chengdu",
+      "to_city": "xian",
+      "bidirectional": true,
+      "distance_km": 613.4396196911248,
+      "configured_delay_ms": 10.183098,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 6,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-025",
+      "from_city": "beijing",
+      "to_city": "shenyang",
+      "bidirectional": true,
+      "distance_km": 627.2227296748121,
+      "configured_delay_ms": 10.411897,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 7,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-026",
+      "from_city": "nanjing",
+      "to_city": "shenyang",
+      "bidirectional": true,
+      "distance_km": 1158.8035003427547,
+      "configured_delay_ms": 19.236138,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 8,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-027",
+      "from_city": "qingdao",
+      "to_city": "shanghai",
+      "bidirectional": true,
+      "distance_km": 547.2044770239189,
+      "configured_delay_ms": 9.083594,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 3
+      }
+    },
+    {
+      "id": "link-028",
+      "from_city": "shanghai",
+      "to_city": "suzhou",
+      "bidirectional": true,
+      "distance_km": 84.78245625716211,
+      "configured_delay_ms": 1.407389,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-029",
+      "from_city": "hangzhou",
+      "to_city": "shanghai",
+      "bidirectional": true,
+      "distance_km": 164.8742100517476,
+      "configured_delay_ms": 2.736912,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 5
+      }
+    },
+    {
+      "id": "link-030",
+      "from_city": "ningbo",
+      "to_city": "shanghai",
+      "bidirectional": true,
+      "distance_km": 151.60812987285343,
+      "configured_delay_ms": 2.516695,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 6
+      }
+    },
+    {
+      "id": "link-031",
+      "from_city": "fuzhou",
+      "to_city": "shanghai",
+      "bidirectional": true,
+      "distance_km": 611.3586168902295,
+      "configured_delay_ms": 10.148553,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 7
+      }
+    },
+    {
+      "id": "link-032",
+      "from_city": "shenzhen",
+      "to_city": "xiamen",
+      "bidirectional": true,
+      "distance_km": 463.34352426435396,
+      "configured_delay_ms": 7.691503,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-033",
+      "from_city": "haikou",
+      "to_city": "shenzhen",
+      "bidirectional": true,
+      "distance_km": 486.73858677002215,
+      "configured_delay_ms": 8.079861,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "link-034",
+      "from_city": "shenzhen",
+      "to_city": "zhuhai",
+      "bidirectional": true,
+      "distance_km": 58.0038898842315,
+      "configured_delay_ms": 0.962865,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-035",
+      "from_city": "changsha",
+      "to_city": "nanchang",
+      "bidirectional": true,
+      "distance_km": 289.802610024947,
+      "configured_delay_ms": 4.810723,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-036",
+      "from_city": "changsha",
+      "to_city": "guiyang",
+      "bidirectional": true,
+      "distance_km": 646.8174730587681,
+      "configured_delay_ms": 10.73717,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-037",
+      "from_city": "chongqing",
+      "to_city": "guiyang",
+      "bidirectional": true,
+      "distance_km": 324.33600679817545,
+      "configured_delay_ms": 5.383978,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 2
+      }
+    },
+    {
+      "id": "link-038",
+      "from_city": "changsha",
+      "to_city": "naning",
+      "bidirectional": true,
+      "distance_km": 756.4170089337249,
+      "configured_delay_ms": 12.556522,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-039",
+      "from_city": "chongqing",
+      "to_city": "lasa",
+      "bidirectional": true,
+      "distance_km": 1488.7086944431494,
+      "configured_delay_ms": 24.712564,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-040",
+      "from_city": "chongqing",
+      "to_city": "kunming",
+      "bidirectional": true,
+      "distance_km": 629.58964701151,
+      "configured_delay_ms": 10.451188,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 5,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-041",
+      "from_city": "xian",
+      "to_city": "xuchang",
+      "bidirectional": true,
+      "distance_km": 453.11281323964187,
+      "configured_delay_ms": 7.521673,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 3,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-042",
+      "from_city": "xian",
+      "to_city": "zhengzhou",
+      "bidirectional": true,
+      "distance_km": 431.4707659578777,
+      "configured_delay_ms": 7.162415,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-043",
+      "from_city": "lanzhou",
+      "to_city": "xian",
+      "bidirectional": true,
+      "distance_km": 501.6609787858361,
+      "configured_delay_ms": 8.327572,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 5
+      }
+    },
+    {
+      "id": "link-044",
+      "from_city": "xian",
+      "to_city": "xining",
+      "bidirectional": true,
+      "distance_km": 695.856135583393,
+      "configured_delay_ms": 11.551212,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 6,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-045",
+      "from_city": "wlmq",
+      "to_city": "xian",
+      "bidirectional": true,
+      "distance_km": 2112.0177606542647,
+      "configured_delay_ms": 35.059495,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 7
+      }
+    },
+    {
+      "id": "link-046",
+      "from_city": "xian",
+      "to_city": "yinchuan",
+      "bidirectional": true,
+      "distance_km": 520.7498242025206,
+      "configured_delay_ms": 8.644447,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 8,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-047",
+      "from_city": "hhht",
+      "to_city": "xian",
+      "bidirectional": true,
+      "distance_km": 763.9126487110507,
+      "configured_delay_ms": 12.68095,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 9
+      }
+    },
+    {
+      "id": "link-048",
+      "from_city": "taiyuan",
+      "to_city": "xian",
+      "bidirectional": true,
+      "distance_km": 508.93152368041655,
+      "configured_delay_ms": 8.448263,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 10
+      }
+    },
+    {
+      "id": "link-049",
+      "from_city": "changchun",
+      "to_city": "shenyang",
+      "bidirectional": true,
+      "distance_km": 271.720402979633,
+      "configured_delay_ms": 4.510559,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 3
+      }
+    },
+    {
+      "id": "link-050",
+      "from_city": "haerbin",
+      "to_city": "shenyang",
+      "bidirectional": true,
+      "distance_km": 510.3207243624256,
+      "configured_delay_ms": 8.471324,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "link-051",
+      "from_city": "dalian",
+      "to_city": "shenyang",
+      "bidirectional": true,
+      "distance_km": 356.4678012194187,
+      "configured_delay_ms": 5.917366,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 5
+      }
+    },
+    {
+      "id": "link-052",
+      "from_city": "sjz",
+      "to_city": "tianjin",
+      "bidirectional": true,
+      "distance_km": 286.25362592557593,
+      "configured_delay_ms": 4.75181,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 3
+      }
+    },
+    {
+      "id": "link-053",
+      "from_city": "tianjin",
+      "to_city": "zjk",
+      "bidirectional": true,
+      "distance_km": 266.40109599562544,
+      "configured_delay_ms": 4.422258,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 4,
+        "to": 1
+      }
+    },
+    {
+      "id": "link-054",
+      "from_city": "jinan",
+      "to_city": "tianjin",
+      "bidirectional": true,
+      "distance_km": 300.10562005664804,
+      "configured_delay_ms": 4.981753,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 1,
+        "to": 5
+      }
+    },
+    {
+      "id": "link-055",
+      "from_city": "beijing",
+      "to_city": "lanzhou",
+      "bidirectional": true,
+      "distance_km": 1180.5806492769518,
+      "configured_delay_ms": 19.597639,
+      "bandwidth_mbps": 20,
+      "ports": {
+        "from": 8,
+        "to": 2
+      }
+    }
+  ],
+  "modal_connections": [
+    {
+      "id": "geonet-01",
+      "from_city": "shenyang",
+      "to_city": "shenzhen",
+      "modality": "geonet",
+      "bidirectional": true
+    },
+    {
+      "id": "geonet-02",
+      "from_city": "beijing",
+      "to_city": "guangzhou",
+      "modality": "geonet",
+      "bidirectional": true
+    },
+    {
+      "id": "geonet-03",
+      "from_city": "shanghai",
+      "to_city": "guangzhou",
+      "modality": "geonet",
+      "bidirectional": true
+    },
+    {
+      "id": "geonet-04",
+      "from_city": "chengdu",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "bidirectional": true
+    },
+    {
+      "id": "geonet-05",
+      "from_city": "beijing",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "bidirectional": true
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "host1",
+      "city": "shenyang",
+      "eid": 1,
+      "ip": "100.0.0.100",
+      "mask": 16
+    },
+    {
+      "id": "server1",
+      "city": "shenzhen",
+      "eid": 2,
+      "ip": "100.0.0.4",
+      "mask": 16
+    }
+  ]
+}

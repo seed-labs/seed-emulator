@@ -1,0 +1,1688 @@
+{
+  "schema_version": "1.0",
+  "scope": "national-40",
+  "nodes": [
+    {
+      "city": "beijing",
+      "business_ipv4": "198.19.0.1",
+      "business_ipv6": "fd00:198:19::1",
+      "host": "beijing-business",
+      "gateway": "beijing-gateway",
+      "eid": 1
+    },
+    {
+      "city": "changchun",
+      "business_ipv4": "198.19.0.2",
+      "business_ipv6": "fd00:198:19::2",
+      "host": "changchun-business",
+      "gateway": "changchun-gateway",
+      "eid": 2
+    },
+    {
+      "city": "changsha",
+      "business_ipv4": "198.19.0.3",
+      "business_ipv6": "fd00:198:19::3",
+      "host": "changsha-business",
+      "gateway": "changsha-gateway",
+      "eid": 3
+    },
+    {
+      "city": "chengdu",
+      "business_ipv4": "198.19.0.4",
+      "business_ipv6": "fd00:198:19::4",
+      "host": "chengdu-business",
+      "gateway": "chengdu-gateway",
+      "eid": 4
+    },
+    {
+      "city": "chongqing",
+      "business_ipv4": "198.19.0.5",
+      "business_ipv6": "fd00:198:19::5",
+      "host": "chongqing-business",
+      "gateway": "chongqing-gateway",
+      "eid": 5
+    },
+    {
+      "city": "dalian",
+      "business_ipv4": "198.19.0.6",
+      "business_ipv6": "fd00:198:19::6",
+      "host": "dalian-business",
+      "gateway": "dalian-gateway",
+      "eid": 6
+    },
+    {
+      "city": "fuzhou",
+      "business_ipv4": "198.19.0.7",
+      "business_ipv6": "fd00:198:19::7",
+      "host": "fuzhou-business",
+      "gateway": "fuzhou-gateway",
+      "eid": 7
+    },
+    {
+      "city": "guangzhou",
+      "business_ipv4": "198.19.0.8",
+      "business_ipv6": "fd00:198:19::8",
+      "host": "guangzhou-business",
+      "gateway": "guangzhou-gateway",
+      "eid": 8
+    },
+    {
+      "city": "guiyang",
+      "business_ipv4": "198.19.0.9",
+      "business_ipv6": "fd00:198:19::9",
+      "host": "guiyang-business",
+      "gateway": "guiyang-gateway",
+      "eid": 9
+    },
+    {
+      "city": "haerbin",
+      "business_ipv4": "198.19.0.10",
+      "business_ipv6": "fd00:198:19::a",
+      "host": "haerbin-business",
+      "gateway": "haerbin-gateway",
+      "eid": 10
+    },
+    {
+      "city": "haikou",
+      "business_ipv4": "198.19.0.11",
+      "business_ipv6": "fd00:198:19::b",
+      "host": "haikou-business",
+      "gateway": "haikou-gateway",
+      "eid": 11
+    },
+    {
+      "city": "hangzhou",
+      "business_ipv4": "198.19.0.12",
+      "business_ipv6": "fd00:198:19::c",
+      "host": "hangzhou-business",
+      "gateway": "hangzhou-gateway",
+      "eid": 12
+    },
+    {
+      "city": "hefei",
+      "business_ipv4": "198.19.0.13",
+      "business_ipv6": "fd00:198:19::d",
+      "host": "hefei-business",
+      "gateway": "hefei-gateway",
+      "eid": 13
+    },
+    {
+      "city": "hhht",
+      "business_ipv4": "198.19.0.14",
+      "business_ipv6": "fd00:198:19::e",
+      "host": "hhht-business",
+      "gateway": "hhht-gateway",
+      "eid": 14
+    },
+    {
+      "city": "jinan",
+      "business_ipv4": "198.19.0.15",
+      "business_ipv6": "fd00:198:19::f",
+      "host": "jinan-business",
+      "gateway": "jinan-gateway",
+      "eid": 15
+    },
+    {
+      "city": "kunming",
+      "business_ipv4": "198.19.0.16",
+      "business_ipv6": "fd00:198:19::10",
+      "host": "kunming-business",
+      "gateway": "kunming-gateway",
+      "eid": 16
+    },
+    {
+      "city": "lanzhou",
+      "business_ipv4": "198.19.0.17",
+      "business_ipv6": "fd00:198:19::11",
+      "host": "lanzhou-business",
+      "gateway": "lanzhou-gateway",
+      "eid": 17
+    },
+    {
+      "city": "lasa",
+      "business_ipv4": "198.19.0.18",
+      "business_ipv6": "fd00:198:19::12",
+      "host": "lasa-business",
+      "gateway": "lasa-gateway",
+      "eid": 18
+    },
+    {
+      "city": "nanchang",
+      "business_ipv4": "198.19.0.19",
+      "business_ipv6": "fd00:198:19::13",
+      "host": "nanchang-business",
+      "gateway": "nanchang-gateway",
+      "eid": 19
+    },
+    {
+      "city": "naning",
+      "business_ipv4": "198.19.0.20",
+      "business_ipv6": "fd00:198:19::14",
+      "host": "naning-business",
+      "gateway": "naning-gateway",
+      "eid": 20
+    },
+    {
+      "city": "nanjing",
+      "business_ipv4": "198.19.0.21",
+      "business_ipv6": "fd00:198:19::15",
+      "host": "nanjing-business",
+      "gateway": "nanjing-gateway",
+      "eid": 21
+    },
+    {
+      "city": "ningbo",
+      "business_ipv4": "198.19.0.22",
+      "business_ipv6": "fd00:198:19::16",
+      "host": "ningbo-business",
+      "gateway": "ningbo-gateway",
+      "eid": 22
+    },
+    {
+      "city": "qingdao",
+      "business_ipv4": "198.19.0.23",
+      "business_ipv6": "fd00:198:19::17",
+      "host": "qingdao-business",
+      "gateway": "qingdao-gateway",
+      "eid": 23
+    },
+    {
+      "city": "shanghai",
+      "business_ipv4": "198.19.0.24",
+      "business_ipv6": "fd00:198:19::18",
+      "host": "shanghai-business",
+      "gateway": "shanghai-gateway",
+      "eid": 24
+    },
+    {
+      "city": "shenyang",
+      "business_ipv4": "198.19.0.25",
+      "business_ipv6": "fd00:198:19::19",
+      "host": "shenyang-business",
+      "gateway": "shenyang-gateway",
+      "eid": 25
+    },
+    {
+      "city": "shenzhen",
+      "business_ipv4": "198.19.0.26",
+      "business_ipv6": "fd00:198:19::1a",
+      "host": "shenzhen-business",
+      "gateway": "shenzhen-gateway",
+      "eid": 26
+    },
+    {
+      "city": "sjz",
+      "business_ipv4": "198.19.0.27",
+      "business_ipv6": "fd00:198:19::1b",
+      "host": "sjz-business",
+      "gateway": "sjz-gateway",
+      "eid": 27
+    },
+    {
+      "city": "suzhou",
+      "business_ipv4": "198.19.0.28",
+      "business_ipv6": "fd00:198:19::1c",
+      "host": "suzhou-business",
+      "gateway": "suzhou-gateway",
+      "eid": 28
+    },
+    {
+      "city": "taiyuan",
+      "business_ipv4": "198.19.0.29",
+      "business_ipv6": "fd00:198:19::1d",
+      "host": "taiyuan-business",
+      "gateway": "taiyuan-gateway",
+      "eid": 29
+    },
+    {
+      "city": "tianjin",
+      "business_ipv4": "198.19.0.30",
+      "business_ipv6": "fd00:198:19::1e",
+      "host": "tianjin-business",
+      "gateway": "tianjin-gateway",
+      "eid": 30
+    },
+    {
+      "city": "wlmq",
+      "business_ipv4": "198.19.0.31",
+      "business_ipv6": "fd00:198:19::1f",
+      "host": "wlmq-business",
+      "gateway": "wlmq-gateway",
+      "eid": 31
+    },
+    {
+      "city": "wuhan",
+      "business_ipv4": "198.19.0.32",
+      "business_ipv6": "fd00:198:19::20",
+      "host": "wuhan-business",
+      "gateway": "wuhan-gateway",
+      "eid": 32
+    },
+    {
+      "city": "xiamen",
+      "business_ipv4": "198.19.0.33",
+      "business_ipv6": "fd00:198:19::21",
+      "host": "xiamen-business",
+      "gateway": "xiamen-gateway",
+      "eid": 33
+    },
+    {
+      "city": "xian",
+      "business_ipv4": "198.19.0.34",
+      "business_ipv6": "fd00:198:19::22",
+      "host": "xian-business",
+      "gateway": "xian-gateway",
+      "eid": 34
+    },
+    {
+      "city": "xining",
+      "business_ipv4": "198.19.0.35",
+      "business_ipv6": "fd00:198:19::23",
+      "host": "xining-business",
+      "gateway": "xining-gateway",
+      "eid": 35
+    },
+    {
+      "city": "xuchang",
+      "business_ipv4": "198.19.0.36",
+      "business_ipv6": "fd00:198:19::24",
+      "host": "xuchang-business",
+      "gateway": "xuchang-gateway",
+      "eid": 36
+    },
+    {
+      "city": "yinchuan",
+      "business_ipv4": "198.19.0.37",
+      "business_ipv6": "fd00:198:19::25",
+      "host": "yinchuan-business",
+      "gateway": "yinchuan-gateway",
+      "eid": 37
+    },
+    {
+      "city": "zhengzhou",
+      "business_ipv4": "198.19.0.38",
+      "business_ipv6": "fd00:198:19::26",
+      "host": "zhengzhou-business",
+      "gateway": "zhengzhou-gateway",
+      "eid": 38
+    },
+    {
+      "city": "zhuhai",
+      "business_ipv4": "198.19.0.39",
+      "business_ipv6": "fd00:198:19::27",
+      "host": "zhuhai-business",
+      "gateway": "zhuhai-gateway",
+      "eid": 39
+    },
+    {
+      "city": "zjk",
+      "business_ipv4": "198.19.0.40",
+      "business_ipv6": "fd00:198:19::28",
+      "host": "zjk-business",
+      "gateway": "zjk-gateway",
+      "eid": 40
+    }
+  ],
+  "links": [
+    {
+      "id": "geonet-link-001",
+      "underlay_edge": "link-001",
+      "from_city": "beijing",
+      "to_city": "chengdu",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-001",
+      "underlay_edge": "link-001",
+      "from_city": "beijing",
+      "to_city": "chengdu",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-002",
+      "underlay_edge": "link-002",
+      "from_city": "beijing",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-002",
+      "underlay_edge": "link-002",
+      "from_city": "beijing",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-003",
+      "underlay_edge": "link-003",
+      "from_city": "beijing",
+      "to_city": "nanjing",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-003",
+      "underlay_edge": "link-003",
+      "from_city": "beijing",
+      "to_city": "nanjing",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-004",
+      "underlay_edge": "link-004",
+      "from_city": "beijing",
+      "to_city": "guangzhou",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-004",
+      "underlay_edge": "link-004",
+      "from_city": "beijing",
+      "to_city": "guangzhou",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-005",
+      "underlay_edge": "link-005",
+      "from_city": "chengdu",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-005",
+      "underlay_edge": "link-005",
+      "from_city": "chengdu",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-006",
+      "underlay_edge": "link-006",
+      "from_city": "chengdu",
+      "to_city": "nanjing",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-006",
+      "underlay_edge": "link-006",
+      "from_city": "chengdu",
+      "to_city": "nanjing",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-007",
+      "underlay_edge": "link-007",
+      "from_city": "chengdu",
+      "to_city": "guangzhou",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-007",
+      "underlay_edge": "link-007",
+      "from_city": "chengdu",
+      "to_city": "guangzhou",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-008",
+      "underlay_edge": "link-008",
+      "from_city": "nanjing",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-008",
+      "underlay_edge": "link-008",
+      "from_city": "nanjing",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-009",
+      "underlay_edge": "link-009",
+      "from_city": "guangzhou",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-009",
+      "underlay_edge": "link-009",
+      "from_city": "guangzhou",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-010",
+      "underlay_edge": "link-010",
+      "from_city": "guangzhou",
+      "to_city": "nanjing",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-010",
+      "underlay_edge": "link-010",
+      "from_city": "guangzhou",
+      "to_city": "nanjing",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-011",
+      "underlay_edge": "link-011",
+      "from_city": "beijing",
+      "to_city": "tianjin",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-011",
+      "underlay_edge": "link-011",
+      "from_city": "beijing",
+      "to_city": "tianjin",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-012",
+      "underlay_edge": "link-012",
+      "from_city": "nanjing",
+      "to_city": "tianjin",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-012",
+      "underlay_edge": "link-012",
+      "from_city": "nanjing",
+      "to_city": "tianjin",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-013",
+      "underlay_edge": "link-013",
+      "from_city": "nanjing",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-013",
+      "underlay_edge": "link-013",
+      "from_city": "nanjing",
+      "to_city": "shanghai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-014",
+      "underlay_edge": "link-014",
+      "from_city": "guangzhou",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-014",
+      "underlay_edge": "link-014",
+      "from_city": "guangzhou",
+      "to_city": "shanghai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-015",
+      "underlay_edge": "link-015",
+      "from_city": "hefei",
+      "to_city": "nanjing",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-015",
+      "underlay_edge": "link-015",
+      "from_city": "hefei",
+      "to_city": "nanjing",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-016",
+      "underlay_edge": "link-016",
+      "from_city": "hefei",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-016",
+      "underlay_edge": "link-016",
+      "from_city": "hefei",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-017",
+      "underlay_edge": "link-017",
+      "from_city": "guangzhou",
+      "to_city": "shenzhen",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-017",
+      "underlay_edge": "link-017",
+      "from_city": "guangzhou",
+      "to_city": "shenzhen",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-018",
+      "underlay_edge": "link-018",
+      "from_city": "shenzhen",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-018",
+      "underlay_edge": "link-018",
+      "from_city": "shenzhen",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-019",
+      "underlay_edge": "link-019",
+      "from_city": "changsha",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-019",
+      "underlay_edge": "link-019",
+      "from_city": "changsha",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-020",
+      "underlay_edge": "link-020",
+      "from_city": "changsha",
+      "to_city": "guangzhou",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-020",
+      "underlay_edge": "link-020",
+      "from_city": "changsha",
+      "to_city": "guangzhou",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-021",
+      "underlay_edge": "link-021",
+      "from_city": "chengdu",
+      "to_city": "chongqing",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-021",
+      "underlay_edge": "link-021",
+      "from_city": "chengdu",
+      "to_city": "chongqing",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-022",
+      "underlay_edge": "link-022",
+      "from_city": "chongqing",
+      "to_city": "wuhan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-022",
+      "underlay_edge": "link-022",
+      "from_city": "chongqing",
+      "to_city": "wuhan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-023",
+      "underlay_edge": "link-023",
+      "from_city": "beijing",
+      "to_city": "xian",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-023",
+      "underlay_edge": "link-023",
+      "from_city": "beijing",
+      "to_city": "xian",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-024",
+      "underlay_edge": "link-024",
+      "from_city": "chengdu",
+      "to_city": "xian",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-024",
+      "underlay_edge": "link-024",
+      "from_city": "chengdu",
+      "to_city": "xian",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-025",
+      "underlay_edge": "link-025",
+      "from_city": "beijing",
+      "to_city": "shenyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-025",
+      "underlay_edge": "link-025",
+      "from_city": "beijing",
+      "to_city": "shenyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-026",
+      "underlay_edge": "link-026",
+      "from_city": "nanjing",
+      "to_city": "shenyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-026",
+      "underlay_edge": "link-026",
+      "from_city": "nanjing",
+      "to_city": "shenyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-027",
+      "underlay_edge": "link-027",
+      "from_city": "qingdao",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-027",
+      "underlay_edge": "link-027",
+      "from_city": "qingdao",
+      "to_city": "shanghai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-028",
+      "underlay_edge": "link-028",
+      "from_city": "shanghai",
+      "to_city": "suzhou",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-028",
+      "underlay_edge": "link-028",
+      "from_city": "shanghai",
+      "to_city": "suzhou",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-029",
+      "underlay_edge": "link-029",
+      "from_city": "hangzhou",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-029",
+      "underlay_edge": "link-029",
+      "from_city": "hangzhou",
+      "to_city": "shanghai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-030",
+      "underlay_edge": "link-030",
+      "from_city": "ningbo",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-030",
+      "underlay_edge": "link-030",
+      "from_city": "ningbo",
+      "to_city": "shanghai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-031",
+      "underlay_edge": "link-031",
+      "from_city": "fuzhou",
+      "to_city": "shanghai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-031",
+      "underlay_edge": "link-031",
+      "from_city": "fuzhou",
+      "to_city": "shanghai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-032",
+      "underlay_edge": "link-032",
+      "from_city": "shenzhen",
+      "to_city": "xiamen",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-032",
+      "underlay_edge": "link-032",
+      "from_city": "shenzhen",
+      "to_city": "xiamen",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-033",
+      "underlay_edge": "link-033",
+      "from_city": "haikou",
+      "to_city": "shenzhen",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-033",
+      "underlay_edge": "link-033",
+      "from_city": "haikou",
+      "to_city": "shenzhen",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-034",
+      "underlay_edge": "link-034",
+      "from_city": "shenzhen",
+      "to_city": "zhuhai",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-034",
+      "underlay_edge": "link-034",
+      "from_city": "shenzhen",
+      "to_city": "zhuhai",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-035",
+      "underlay_edge": "link-035",
+      "from_city": "changsha",
+      "to_city": "nanchang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-035",
+      "underlay_edge": "link-035",
+      "from_city": "changsha",
+      "to_city": "nanchang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-036",
+      "underlay_edge": "link-036",
+      "from_city": "changsha",
+      "to_city": "guiyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-036",
+      "underlay_edge": "link-036",
+      "from_city": "changsha",
+      "to_city": "guiyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-037",
+      "underlay_edge": "link-037",
+      "from_city": "chongqing",
+      "to_city": "guiyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-037",
+      "underlay_edge": "link-037",
+      "from_city": "chongqing",
+      "to_city": "guiyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-038",
+      "underlay_edge": "link-038",
+      "from_city": "changsha",
+      "to_city": "naning",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-038",
+      "underlay_edge": "link-038",
+      "from_city": "changsha",
+      "to_city": "naning",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-039",
+      "underlay_edge": "link-039",
+      "from_city": "chongqing",
+      "to_city": "lasa",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-039",
+      "underlay_edge": "link-039",
+      "from_city": "chongqing",
+      "to_city": "lasa",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-040",
+      "underlay_edge": "link-040",
+      "from_city": "chongqing",
+      "to_city": "kunming",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-040",
+      "underlay_edge": "link-040",
+      "from_city": "chongqing",
+      "to_city": "kunming",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-041",
+      "underlay_edge": "link-041",
+      "from_city": "xian",
+      "to_city": "xuchang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-041",
+      "underlay_edge": "link-041",
+      "from_city": "xian",
+      "to_city": "xuchang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-042",
+      "underlay_edge": "link-042",
+      "from_city": "xian",
+      "to_city": "zhengzhou",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-042",
+      "underlay_edge": "link-042",
+      "from_city": "xian",
+      "to_city": "zhengzhou",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-043",
+      "underlay_edge": "link-043",
+      "from_city": "lanzhou",
+      "to_city": "xian",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-043",
+      "underlay_edge": "link-043",
+      "from_city": "lanzhou",
+      "to_city": "xian",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-044",
+      "underlay_edge": "link-044",
+      "from_city": "xian",
+      "to_city": "xining",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-044",
+      "underlay_edge": "link-044",
+      "from_city": "xian",
+      "to_city": "xining",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-045",
+      "underlay_edge": "link-045",
+      "from_city": "wlmq",
+      "to_city": "xian",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-045",
+      "underlay_edge": "link-045",
+      "from_city": "wlmq",
+      "to_city": "xian",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-046",
+      "underlay_edge": "link-046",
+      "from_city": "xian",
+      "to_city": "yinchuan",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-046",
+      "underlay_edge": "link-046",
+      "from_city": "xian",
+      "to_city": "yinchuan",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-047",
+      "underlay_edge": "link-047",
+      "from_city": "hhht",
+      "to_city": "xian",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-047",
+      "underlay_edge": "link-047",
+      "from_city": "hhht",
+      "to_city": "xian",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-048",
+      "underlay_edge": "link-048",
+      "from_city": "taiyuan",
+      "to_city": "xian",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-048",
+      "underlay_edge": "link-048",
+      "from_city": "taiyuan",
+      "to_city": "xian",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-049",
+      "underlay_edge": "link-049",
+      "from_city": "changchun",
+      "to_city": "shenyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-049",
+      "underlay_edge": "link-049",
+      "from_city": "changchun",
+      "to_city": "shenyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-050",
+      "underlay_edge": "link-050",
+      "from_city": "haerbin",
+      "to_city": "shenyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-050",
+      "underlay_edge": "link-050",
+      "from_city": "haerbin",
+      "to_city": "shenyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-051",
+      "underlay_edge": "link-051",
+      "from_city": "dalian",
+      "to_city": "shenyang",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-051",
+      "underlay_edge": "link-051",
+      "from_city": "dalian",
+      "to_city": "shenyang",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-052",
+      "underlay_edge": "link-052",
+      "from_city": "sjz",
+      "to_city": "tianjin",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-052",
+      "underlay_edge": "link-052",
+      "from_city": "sjz",
+      "to_city": "tianjin",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-053",
+      "underlay_edge": "link-053",
+      "from_city": "tianjin",
+      "to_city": "zjk",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-053",
+      "underlay_edge": "link-053",
+      "from_city": "tianjin",
+      "to_city": "zjk",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-054",
+      "underlay_edge": "link-054",
+      "from_city": "jinan",
+      "to_city": "tianjin",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-054",
+      "underlay_edge": "link-054",
+      "from_city": "jinan",
+      "to_city": "tianjin",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "geonet-link-055",
+      "underlay_edge": "link-055",
+      "from_city": "beijing",
+      "to_city": "lanzhou",
+      "modality": "geonet",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv4-link-055",
+      "underlay_edge": "link-055",
+      "from_city": "beijing",
+      "to_city": "lanzhou",
+      "modality": "ipv4",
+      "adjacency": {
+        "kind": "routed_ipv4"
+      }
+    },
+    {
+      "id": "ipv6-link-011",
+      "underlay_edge": "link-011",
+      "from_city": "beijing",
+      "to_city": "tianjin",
+      "modality": "ipv6",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-01",
+        "ipv4_prefix": "172.23.0.0/29",
+        "from_ipv4": "172.23.0.2",
+        "to_ipv4": "172.23.0.3",
+        "ipv6_prefix": "fd42:23:1::/64",
+        "from_ipv6": "fd42:23:1::2",
+        "to_ipv6": "fd42:23:1::3"
+      }
+    },
+    {
+      "id": "ipv6-link-013",
+      "underlay_edge": "link-013",
+      "from_city": "nanjing",
+      "to_city": "shanghai",
+      "modality": "ipv6",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-02",
+        "ipv4_prefix": "172.23.0.8/29",
+        "from_ipv4": "172.23.0.10",
+        "to_ipv4": "172.23.0.11",
+        "ipv6_prefix": "fd42:23:2::/64",
+        "from_ipv6": "fd42:23:2::2",
+        "to_ipv6": "fd42:23:2::3"
+      }
+    },
+    {
+      "id": "ipv6-link-017",
+      "underlay_edge": "link-017",
+      "from_city": "guangzhou",
+      "to_city": "shenzhen",
+      "modality": "ipv6",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-03",
+        "ipv4_prefix": "172.23.0.16/29",
+        "from_ipv4": "172.23.0.18",
+        "to_ipv4": "172.23.0.19",
+        "ipv6_prefix": "fd42:23:3::/64",
+        "from_ipv6": "fd42:23:3::2",
+        "to_ipv6": "fd42:23:3::3"
+      }
+    },
+    {
+      "id": "ipv6-link-021",
+      "underlay_edge": "link-021",
+      "from_city": "chengdu",
+      "to_city": "chongqing",
+      "modality": "ipv6",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-04",
+        "ipv4_prefix": "172.23.0.24/29",
+        "from_ipv4": "172.23.0.26",
+        "to_ipv4": "172.23.0.27",
+        "ipv6_prefix": "fd42:23:4::/64",
+        "from_ipv6": "fd42:23:4::2",
+        "to_ipv6": "fd42:23:4::3"
+      }
+    },
+    {
+      "id": "ipv6-link-049",
+      "underlay_edge": "link-049",
+      "from_city": "changchun",
+      "to_city": "shenyang",
+      "modality": "ipv6",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-05",
+        "ipv4_prefix": "172.23.0.32/29",
+        "from_ipv4": "172.23.0.34",
+        "to_ipv4": "172.23.0.35",
+        "ipv6_prefix": "fd42:23:5::/64",
+        "from_ipv6": "fd42:23:5::2",
+        "to_ipv6": "fd42:23:5::3"
+      }
+    },
+    {
+      "id": "mpls-link-028",
+      "underlay_edge": "link-028",
+      "from_city": "shanghai",
+      "to_city": "suzhou",
+      "modality": "mpls",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-06",
+        "ipv4_prefix": "172.23.0.40/29",
+        "from_ipv4": "172.23.0.42",
+        "to_ipv4": "172.23.0.43",
+        "label": 16005
+      }
+    },
+    {
+      "id": "mpls-link-029",
+      "underlay_edge": "link-029",
+      "from_city": "hangzhou",
+      "to_city": "shanghai",
+      "modality": "mpls",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-07",
+        "ipv4_prefix": "172.23.0.48/29",
+        "from_ipv4": "172.23.0.50",
+        "to_ipv4": "172.23.0.51",
+        "label": 16006
+      }
+    },
+    {
+      "id": "mpls-link-034",
+      "underlay_edge": "link-034",
+      "from_city": "shenzhen",
+      "to_city": "zhuhai",
+      "modality": "mpls",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-08",
+        "ipv4_prefix": "172.23.0.56/29",
+        "from_ipv4": "172.23.0.58",
+        "to_ipv4": "172.23.0.59",
+        "label": 16007
+      }
+    },
+    {
+      "id": "mpls-link-051",
+      "underlay_edge": "link-051",
+      "from_city": "dalian",
+      "to_city": "shenyang",
+      "modality": "mpls",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-09",
+        "ipv4_prefix": "172.23.0.64/29",
+        "from_ipv4": "172.23.0.66",
+        "to_ipv4": "172.23.0.67",
+        "label": 16008
+      }
+    },
+    {
+      "id": "mpls-link-052",
+      "underlay_edge": "link-052",
+      "from_city": "sjz",
+      "to_city": "tianjin",
+      "modality": "mpls",
+      "adjacency": {
+        "kind": "dedicated_ethernet",
+        "segment": "transport-10",
+        "ipv4_prefix": "172.23.0.72/29",
+        "from_ipv4": "172.23.0.74",
+        "to_ipv4": "172.23.0.75",
+        "label": 16009
+      }
+    },
+    {
+      "id": "scion-link-001",
+      "underlay_edge": "link-001",
+      "from_city": "beijing",
+      "to_city": "chengdu",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-002",
+      "underlay_edge": "link-002",
+      "from_city": "beijing",
+      "to_city": "wuhan",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-003",
+      "underlay_edge": "link-003",
+      "from_city": "beijing",
+      "to_city": "nanjing",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-004",
+      "underlay_edge": "link-004",
+      "from_city": "beijing",
+      "to_city": "guangzhou",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-005",
+      "underlay_edge": "link-005",
+      "from_city": "chengdu",
+      "to_city": "wuhan",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-006",
+      "underlay_edge": "link-006",
+      "from_city": "chengdu",
+      "to_city": "nanjing",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-007",
+      "underlay_edge": "link-007",
+      "from_city": "chengdu",
+      "to_city": "guangzhou",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-008",
+      "underlay_edge": "link-008",
+      "from_city": "nanjing",
+      "to_city": "wuhan",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-009",
+      "underlay_edge": "link-009",
+      "from_city": "guangzhou",
+      "to_city": "wuhan",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    },
+    {
+      "id": "scion-link-010",
+      "underlay_edge": "link-010",
+      "from_city": "guangzhou",
+      "to_city": "nanjing",
+      "modality": "scion",
+      "adjacency": {
+        "kind": "scion_stack"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Validated host-side runtime for this example; seedemu is installed separately.
+geopy==2.4.1
+geographiclib==2.0
+PyYAML==6.0.2
+requests==2.32.3
+certifi==2025.1.31
+charset-normalizer==3.4.1
+idna==3.10
+urllib3==2.3.0

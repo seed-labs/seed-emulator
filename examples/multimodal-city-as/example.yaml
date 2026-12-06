@@ -1,0 +1,67 @@
+# Canonical full40 five-modality NATIONAL template. The lifecycle wrapper supplies
+# SCION tools, output path, project name, and runtime report locations.
+id: multimodal-national-platform
+name: National 40-city five-modality platform
+description: Forty-city transport plan with five modal legs and native business hosts.
+runner: internet
+script: multimodal.py
+platform: amd
+features:
+  - ipv4
+  - ipv6
+  - msh-overlay
+  - geonet
+  - scion
+  - mpls
+compile:
+  enabled: true
+  output: output-national-platform
+  clean:
+    - output-national-platform
+  args:
+    # Fail closed if this template is invoked without wrapper-supplied tools.
+    - --national-transport-plan
+    - data/national_transport_plan.json
+    - --profile
+    - national
+    - --gateway-runtime
+    - --internet-map
+    - --map-offline
+    - --map-ports
+    - "18181"
+    - "18182"
+    - "18183"
+    - --map-network
+    - 172.29.241.0/24
+  expected:
+    - output-national-platform/docker-compose.yml
+    - output-national-platform/resolved_topology.json
+  timeout: 300
+build:
+  enabled: true
+  timeout: 1200
+runtime:
+  compose: output-national-platform/docker-compose.yml
+  readiness:
+    - name: NATIONAL city gateways are running
+      type: compose-ps
+      services:
+        - hnode_4200000001_beijing-gateway
+        - hnode_4200000008_guangzhou-gateway
+        - hnode_4200000024_shanghai-gateway
+        - hnode_4200000025_shenyang-gateway
+        - hnode_4200000026_shenzhen-gateway
+      retries: 60
+      interval: 2
+probes:
+  - name: Beijing gateway responds
+    type: exec
+    service: hnode_4200000001_beijing-gateway
+    command: curl -fsS http://10.1.1.10:50051/health
+    expect_stdout_contains: '"status": "ok"'
+    retries: 30
+    interval: 2
+test_programs:
+  - name: Full40 five-modality traffic and application acceptance
+    script: test_runtime.py
+    timeout: 2400

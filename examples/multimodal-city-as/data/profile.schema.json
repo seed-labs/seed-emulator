@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "id", "city_ids", "underlay_link_ids", "modal_connection_ids", "endpoint_ids"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"enum": ["1.0"]},
+    "id": {"enum": ["ci", "national"]},
+    "city_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "underlay_link_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "modal_connection_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "endpoint_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}
