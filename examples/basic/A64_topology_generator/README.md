@@ -1,25 +1,25 @@
-# A64 按 IX 权重和地理位置生成 Transit AS 拓扑
+# A64: Generating transit AS topologies from IX weights and locations
 
-[mini_internet.py](./mini_internet.py) 沿用 B00 的外部 BGP 关系，分别为 AS2、AS3、AS4、AS11 和 AS12 生成内部拓扑。每个 AS 只需声明边缘路由器接入哪个 IX 并设置地理位置。AS 从所属的 Base 读取 IX 的权重，在首次 render 前生成各站的路由器和链路。
+This example uses the eBGP peering relationships from B00 and generates the internal topology of five transit autonomous systems (AS2, AS3, AS4, AS11, and AS12). For each transit AS, the example specifies which Internet exchange (IX) each edge router joins and where the router is located. Before the first call to `render()`, the AS reads the IX weights from the `Base` layer and generates the routers and links for its points of presence (PoPs). [Example script](./mini_internet.py)
 
-## IX 和站点角色
+## IX weights and PoP roles
 
-| IX | 城市 | 权重 | 接入的 transit AS |
-|---|---|---:|---|
-| IX100 | 成都 | 12 | AS2、AS3、AS4 |
-| IX101 | 北京 | 5 | AS2、AS12 |
-| IX102 | 西安 | 1 | AS2、AS4、AS11 |
-| IX103 | 广州 | 1 | AS3 |
-| IX104 | 上海 | 1 | AS3、AS4、AS12 |
-| IX105 | 杭州 | 1 | AS2、AS3、AS11 |
+| IX | City | Weight | Connected transit ASes |
+| --- | --- | ---: | --- |
+| IX100 | Chengdu | 12 | AS2, AS3, AS4 |
+| IX101 | Beijing | 5 | AS2, AS12 |
+| IX102 | Xi'an | 1 | AS2, AS4, AS11 |
+| IX103 | Guangzhou | 1 | AS3 |
+| IX104 | Shanghai | 1 | AS3, AS4, AS12 |
+| IX105 | Hangzhou | 1 | AS2, AS3, AS11 |
 
-`IX_WEIGHTS` 中的值是场景参数，每个 IX 的权重由所有接入它的 AS 共享。可以调用 `exchange.setWeight(12)` 修改成都的权重，或用 `exchange.getWeight()` 查询。权重是非负整数，默认值为 1。每个 AS 内部独立比较本站点的权重。
+`IX_WEIGHTS` sets the weight of each exchange in this example. The weight is a nonnegative integer and defaults to 1. For example, `exchange.setWeight(12)` sets the weight of the Chengdu exchange, and `exchange.getWeight()` reads it back. All ASes connected to an IX see the same weight. Each AS compares the weights of its own PoPs to assign their roles.
 
-以 AS2 为例，它在成都、北京、西安、杭州的 PoP 权重分别为 12、5、1、1。算法将不同权重降序排列，第一处至少两倍的落差出现在 12 到 5 之间，所以只有成都为 Core。杭州的边缘路由器只声明了路由服务器会话，仍按 IX105 的权重 1 参与分级。AS11 只接入权重均为 1 的西安和杭州，两站都为 Core。
+In AS2, the PoPs in Chengdu, Beijing, Xi'an, and Hangzhou have weights of 12, 5, 1, and 1. The first drop by a factor of two or more occurs between 12 and 5, so Chengdu is the only core PoP. AS2's edge router in Hangzhou peers only with the route server. The Hangzhou PoP still has a weight of 1 from IX105. In AS11, Xi'an and Hangzhou both have weight 1, so both are core PoPs.
 
-## 调用链
+## How the AS generates its topology
 
-示例用 `Makers.makeTransitAsWithLocation()` 为各 IX 创建边缘路由器。例如成都的路由器调用 `router.joinNetwork("ix100")` 和 `router.setGeo(lat, lon, city)`。声明好接入、坐标和 IX 权重后，可以按下列方式生成物理拓扑并选择 RR。[边缘设备创建](../../../seedemu/utilities/Makers.py)
+`Makers.makeTransitAsWithLocation()` creates an edge router at each IX used by a transit AS. For example, the router in Chengdu joins the peering LAN with `router.joinNetwork("ix100")` and records its location with `router.setGeo(lat, lon, city)`. Once the IX attachments, coordinates, and weights are in place, the AS can generate its physical topology and select route reflectors (RRs). [Makers implementation](../../../seedemu/utilities/Makers.py)
 
 ```python
 from seedemu.utilities import DS3Topology
@@ -30,33 +30,31 @@ plan = transit.getTopologyplan()
 transit.generateRRTopology()
 ```
 
-1. `_getEdgeRouters()` 匹配本 AS 路由器的网络接入声明与所属 Base 的 IX 网络名，返回各路由器与 IX 的对应关系。AS 内部网络与 IX 同名时，按节点配置时的查找顺序解析为内部网络。
-2. `_collect_snapshot()` 把边缘路由器的经纬度、IX 编号和权重整理成模型输入。模型也使用已有内部路由器的位置来估计开设汇聚站的代价。
-3. `NetworkTopology.generate()` 按坐标归并 PoP。同一 PoP 接了多个 IX 时，`pop_weight` 是各个不同 IX 权重之和，同一 IX 只计一次。模型选出站间邻接、站内核心及每个平面的链路。
-4. `_apply_plan()` 将模型生成的路由器和专线添加到 AS。已有内部专线保留，规划站间邻接时忽略这些既有边。省略 `internal_pool` 时使用 AS 自带的自动地址分配；也可显式传入 IPv4 地址池供生成的链路划分 /24，例如 `internal_pool="10.64.0.0/16"`。
-5. `getTopologyplan()` 返回本次应用后保存的计划；首次生成前返回 `None`。`plan["pops"]` 记录各站的 `ix_weights`、`pop_weight`、`role`、`aggregation` 和站内 `cores`，`plan["core_weight_cut"]` 记录分界的上下两档。在此基础上单独调用 `generateRRTopology()` 配置 iBGP。
+1. `generateNetworkTopology()` calls `_collect_snapshot()`, which uses `_getEdgeRouters()` to match each router's declared network attachments to the IX peering LANs in `Base`. If an AS-local network has the same name as an IX LAN, the local network takes precedence, as it does during node configuration.
+2. `_collect_snapshot()` records each edge router's coordinates, IX IDs, and IX weights. It also collects known locations of existing internal routers so the model can estimate the cost of opening an aggregation site.
+3. `NetworkTopology.generate()` groups edge routers at the same coordinates into one PoP. A PoP's `pop_weight` is the sum of its IX weights, counting each distinct IX once. The model decides which PoPs to connect, then assigns core routers and physical links to each plane.
+4. `_apply_plan()` adds the generated routers and links to the AS. Existing internal links stay in place and do not influence which PoPs the model connects. By default, the AS allocates a subnet for each new link. To allocate the link subnets from a specific IPv4 pool, pass an argument such as `internal_pool="10.64.0.0/16"`. Each link receives a `/24`.
+5. `getTopologyplan()` returns the plan saved by `generateNetworkTopology()`, or `None` before generation. Each entry in `plan["pops"]` records the site's `ix_weights`, `pop_weight`, `role`, `aggregation` flag, and list of `cores`. The two weights at the core/local boundary are in `plan["core_weight_cut"]`, which is `None` when there is no cutoff. Call `generateRRTopology()` separately to configure iBGP. [AS implementation](../../../seedemu/core/AutonomousSystem.py) · [Topology model](../../../seedemu/utilities/NetworkTopology.py)
 
-[AS 侧实现](../../../seedemu/core/AutonomousSystem.py) · [模型实现](../../../seedemu/utilities/NetworkTopology.py)
+## Inter-PoP links and the dual-plane design
 
-## 站间算法和双平面
+1. **Classify core and local PoPs.** Sort the distinct PoP weights in descending order. Find the first pair of consecutive weights that satisfies `upper >= 2 * lower`. PoPs with a weight of at least `upper` are core PoPs. The remaining PoPs are local. If no pair meets the condition, all PoPs are core.
+2. **Select aggregation sites.** With three or more PoPs, DS3 chooses aggregation sites from all PoPs. Both core and local PoPs are eligible. The model uses the haversine formula to compute great-circle distances with a mean Earth radius of 6,371.0088 km. For each distinct known router location in the AS, it finds the distance to the nearest other location. The cost of opening an aggregation site is twice the median of those nearest-neighbor distances, with the same cost for every candidate. [DS3 paper](https://doi.org/10.1109/TPAMI.2015.2511748)
+3. **Connect the core PoPs.** With three or more core PoPs, omitting `topologySeed` produces a ring built by visiting the nearest unvisited core PoP at each step. Two core PoPs connect directly. A single core PoP needs no inter-core link. With an integer seed, the model samples each pair independently using the Waxman probability `beta * exp(-d / (alpha * L))`, where `d` is the distance between the pair and `L` is the largest distance between any two core PoPs. The defaults are `alpha=0.5` and `beta=0.8`. If the sampled graph is disconnected, the model adds the shortest links between components until it is connected. The same ASN, inputs, and seed reproduce the same core links. To see the effect of the seed in AS2, set all four of its IX weights to 1 so that all four PoPs are core.
+4. **Connect local and aggregation PoPs.** Each local PoP connects to its nearest aggregation site. If the local PoP itself serves as an aggregation site, that connection stays within the PoP. Each aggregation site connects to two distinct core PoPs at other sites when available, or to the available core PoPs if there are fewer than two. An AS with only two PoPs connects them directly.
+5. **Expand each link across planes.** `plane_num` sets the number of core routers at every PoP, including local PoPs. In the default two-plane design, each edge router connects to both on-site core routers, and the two core routers connect directly to each other. Each inter-PoP link becomes one physical link per plane between the corresponding core routers. For example, the PoP at IX100 has edge router `r100` and core routers `e100c1` and `e100c2`.
 
-1. **划分 Core 和 Local。** 将各 PoP 的不同权重降序排列。首对相邻权重满足 `upper >= 2 * lower` 时，权重不小于 `upper` 的站点为 Core，其余为 Local。没有分界时全部为 Core。
-2. **选择 aggregation。** 三个及以上 PoP 时，用 Haversine 公式计算大圆距离，地球平均半径取 6371.0088 km。对本 AS 各个已知路由器位置，先求最近异地距离，再取这些距离的中位数。DS3 以中位数的两倍作为每个候选汇聚站相同的开设代价，从全部 PoP 中选出汇聚站，Core 和 Local 均可兼任。[DS3 论文](https://doi.org/10.1109/TPAMI.2015.2511748)
-3. **连接 Core PoP。** 省略 `topologySeed` 时按地理最近邻顺序构环。两个 Core 直接相连，只有一个 Core 时无需跨核心站连线。给出整数种子后，模型独立抽取各对 Core 的边，Waxman 概率为 `beta * exp(-d / (alpha * L))`。其中 `d` 为两站距离，`L` 为最远 Core 站对的距离。默认 `alpha=0.5`、`beta=0.8`。若出现多个连通分量，再选择最短跨分量链路补足连通性。相同 ASN、输入和种子产生相同的 Core 邻接。要在本例的 AS2 观察种子的影响，可把四个所接 IX 的权重都设为 1，使四站都成为 Core。
-4. **连接其余 PoP。** Local 接最近的汇聚站；本站承担汇聚时在站内接入。每个汇聚站最多上联两个不同的异地 Core，Core 数量不足时连接可用 Core。只有两个 PoP 时两站直接互连。
-5. **展开平面。** `plane_num` 决定每个 PoP 的站内 core router 数量。默认双平面，每台 edge 连接本站的两台核心，两台核心互连，每条站间邻接在两个平面各有一条直接链路。例如在 IX100 接入的 PoP，边缘路由器名为 `r100`，站内核心为 `e100c1` 和 `e100c2`。
+## Route reflectors
 
-## 路由反射器
+`generateRRTopology(rr_num=None)` honors an existing manual iBGP configuration. When the AS has a generated physical plan, the default is a full iBGP mesh for one PoP and two RRs for two or more PoPs. Pass `rr_num=0` to select a full mesh, or a positive integer to request that many RRs.
 
-`generateRRTopology(rr_num=None)` 优先沿用手工指定的 iBGP 设计。已有物理计划时，当前默认策略在两个及以上 PoP 选择双 RR，单个 PoP 使用 iBGP 全互联。显式传入 `0` 选择全互联，正整数指定 RR 数量。
+The AS selects RRs from the on-site core routers. It gives priority to aggregation sites and spreads the RRs across sites and planes where possible. In AS2, Xi'an is the only aggregation site, so its two core routers, `e102c1` and `e102c2`, serve as RRs. In AS3, both Hangzhou and Chengdu are aggregation sites, so each hosts one RR. If the aggregation sites have too few eligible core routers, the AS also considers core routers at other sites. With two RRs, every other iBGP participant peers with both as a client. The two RRs establish an ordinary iBGP session with each other.
 
-手工搭建 AS 时，可以直接调用 `transit.generateRRTopology(rr_num=2)`。当 AS 尚无物理计划时，该调用从已有且参与 iBGP 的路由器中随机抽取两台不同的 RR。禁用 iBGP 的路由器不参加抽选，至少要留一台参与者作客户端。无物理计划时省略 `rr_num` 或传入 `0` 均使用全互联。
+For a manually built AS without a generated physical plan, `transit.generateRRTopology(rr_num=2)` selects two distinct routers at random from the iBGP participants. Routers with iBGP disabled are ineligible, and the selection must leave at least one participant to serve as a client. Omitting `rr_num` or passing `0` selects a full mesh.
 
-RR 优先选自不同汇聚站的站内核心，尽量分散到不同平面。AS2 只有西安一个汇聚站，因此双 RR 为本站的 `e102c1` 和 `e102c2`。AS3 有杭州和成都两个汇聚站，双 RR 可以各选一地。汇聚站的候选数量不足时，再考虑其他站内核心。其余 iBGP 参与路由器同时向两台 RR 建立会话，两台 RR 之间建立普通 iBGP 会话。
+## Run and inspect the example
 
-## 运行和观察
-
-在本示例目录使用安装好 SEED 的 Python 3.10+ 环境执行下列命令。编译输出中的 Compose 项目包含 InternetMap。
+Run these commands from the example directory in a Python 3.10+ environment with SEED Emulator installed. The generated Docker Compose project includes InternetMap.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -66,11 +64,11 @@ docker compose -f output-mini-internet/docker-compose.yml up -d
 docker compose -f output-mini-internet/docker-compose.yml exec -T brdnode_2_r100 birdc show protocols
 ```
 
-当前示例的运行检查由 `example.yaml` 中的探针执行。`test_runtime.py` 是旧 AS64 场景的手动检查工具，需要该场景导出的 `topology.json`。
+The probes for this example check BGP sessions, reachability between ASes, and both InternetMap views. The manual test script targets the older AS64 scenario and requires that scenario's exported `topology.json`. [Runtime probes](./example.yaml) · [Legacy AS64 test script](./test_runtime.py)
 
-拓扑图和地理图的端口分别为 8082 和 8083。Docker 编译器通过 `SystemBundle` 提供流量采集服务 `traffic_observer.system.seed`，其控制端口为 19090。每个 IX 的 peering LAN 设置了 `geo.lat` 和 `geo.lon`，IX100、IX101 的介质分别为 `fiber`、`copper`。默认拓扑可以在这两个视图里查看。[拓扑图](http://127.0.0.1:8082/pro/map) · [地理图](http://127.0.0.1:8083/pro/map/3d)
+Open the topology view on port 8082 or the geographic view on port 8083. The Docker compiler supplies the traffic observer, `traffic_observer.system.seed`, through `SystemBundle`. Its control port is 19090. Each IX peering LAN has `geo.lat` and `geo.lon` labels. IX100 uses the `fiber` medium and IX101 uses `copper`. [Topology view](http://127.0.0.1:8082/pro/map) · [Geographic view](http://127.0.0.1:8083/pro/map/3d)
 
-也可以直接在 Python 中查看 AS2 的站点角色和汇聚职责。
+To inspect AS2's PoP roles and aggregation sites directly in Python, run the following from the example directory.
 
 ```python
 from mini_internet import build_emulator
@@ -80,4 +78,8 @@ for site in transit.getTopologyplan()["pops"].values():
     print(site["label"], site["pop_weight"], site["role"], site["aggregation"])
 ```
 
-`python mini_internet.py --help` 可查看 `--planes`、`--topology-seed`、`--rr-num` 和输出目录等选项。观察完成后，在本例目录执行 `docker compose -f output-mini-internet/docker-compose.yml down`。
+Run `python mini_internet.py --help` for options including `--planes`, `--topology-seed`, `--rr-num`, and `--output`. To stop the example, run the following in the same directory.
+
+```bash
+docker compose -f output-mini-internet/docker-compose.yml down
+```
