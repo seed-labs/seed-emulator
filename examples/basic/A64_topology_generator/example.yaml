@@ -22,7 +22,6 @@ compile:
     - output-mini-internet/emulator_api_server.map.seed/Dockerfile
     - output-mini-internet/internetmap_toplogy.map.seed/Dockerfile
     - output-mini-internet/internetmap_geo.map.seed/Dockerfile
-    - output-mini-internet/traffic_observer.map.seed/Dockerfile
   timeout: 600
 
 build:
@@ -43,7 +42,7 @@ runtime:
         - emulator_api_server.map.seed
         - internetmap_toplogy.map.seed
         - internetmap_geo.map.seed
-        - traffic_observer.map.seed
+        - traffic_observer.system.seed
       retries: 40
       interval: 3
 

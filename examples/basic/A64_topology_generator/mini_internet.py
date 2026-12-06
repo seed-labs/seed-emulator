@@ -188,9 +188,9 @@ def run(
     emu.render()
 
     docker = Docker(platform=platform)
-    # Ports for the traffic collector, topology view, and geographic view.
+    # SystemBundle supplies the traffic observer separately.
     internet_map_bundle = InternetMap(emu, ".map.seed")
-    internet_map_bundle.setPorts([8081, 8082, 8083])
+    internet_map_bundle.setPorts([8082, 8083])
     docker.addContainerBundle(internet_map_bundle)
     output_dir = Path(output or DEFAULT_OUTPUT).resolve()
     output_dir.parent.mkdir(parents=True, exist_ok=True)

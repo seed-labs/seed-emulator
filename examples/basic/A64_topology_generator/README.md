@@ -68,7 +68,7 @@ docker compose -f output-mini-internet/docker-compose.yml exec -T brdnode_2_r100
 
 当前示例的运行检查由 `example.yaml` 中的探针执行。`test_runtime.py` 是旧 AS64 场景的手动检查工具，需要该场景导出的 `topology.json`。
 
-采集、拓扑图和地理图的端口分别为 8081、8082 和 8083。每个 IX 的 peering LAN 设置了 `geo.lat` 和 `geo.lon`，IX100、IX101 的介质分别为 `fiber`、`copper`。默认拓扑可以在这两个视图里查看。[拓扑图](http://127.0.0.1:8082/pro/map) · [地理图](http://127.0.0.1:8083/pro/map/3d)
+拓扑图和地理图的端口分别为 8082 和 8083。Docker 编译器通过 `SystemBundle` 提供流量采集服务 `traffic_observer.system.seed`，其控制端口为 19090。每个 IX 的 peering LAN 设置了 `geo.lat` 和 `geo.lon`，IX100、IX101 的介质分别为 `fiber`、`copper`。默认拓扑可以在这两个视图里查看。[拓扑图](http://127.0.0.1:8082/pro/map) · [地理图](http://127.0.0.1:8083/pro/map/3d)
 
 也可以直接在 Python 中查看 AS2 的站点角色和汇聚职责。
 
