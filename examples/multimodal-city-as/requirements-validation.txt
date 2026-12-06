@@ -1,0 +1,8 @@
+# Optional optimizer and independent schema-validation test dependencies.
+networkx==3.4.2
+jsonschema==4.23.0
+attrs==25.1.0
+jsonschema-specifications==2024.10.1
+referencing==0.36.2
+rpds-py==0.23.1
+typing-extensions==4.16.0

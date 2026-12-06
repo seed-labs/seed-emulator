@@ -1,0 +1,7 @@
+# Local generated scenarios and validation evidence; not source contributions.
+output*/
+artifacts/
+__pycache__/
+*.pyc
+*.pcap
+*.pcapng

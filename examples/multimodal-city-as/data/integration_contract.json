@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "scope": {"modify_seedemu_core": false},
+  "modeling_decisions": {
+    "city_as_mapping": "one_private_asn_per_city",
+    "asn_space": "4200000000-4294967294",
+    "underlay_links": "national_city_graph",
+    "ci_cities": ["beijing", "guangzhou", "shanghai", "shenyang", "shenzhen"],
+    "ci_modalities": "geonet",
+    "endpoint_eids": "one_based"
+  }
+}

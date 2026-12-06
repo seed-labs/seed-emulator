@@ -1,0 +1,68 @@
+id: multimodal-national
+name: National 40-city city-AS topology
+description: Forty city ASes with city-named nodes and static GeoNet gateways.
+runner: internet
+script: multimodal.py
+platform: amd
+features:
+  - ipv4
+  - ipv6
+  - msh-overlay
+  - geonet
+  - scion
+  - mpls
+compile:
+  enabled: true
+  output: output-national
+  clean:
+    - output-national
+  args:
+    - --profile
+    - national
+    - --gateway-runtime
+    - --internet-map
+    - --map-offline
+    - --map-ports
+    - "18181"
+    - "18182"
+    - "18183"
+    - --map-network
+    - 172.29.241.0/24
+  expected:
+    - output-national/docker-compose.yml
+    - output-national/resolved_topology.json
+  timeout: 300
+build:
+  enabled: true
+  timeout: 1200
+runtime:
+  compose: output-national/docker-compose.yml
+  readiness:
+    - name: All national city nodes are running
+      type: compose-ps
+      services:
+        - hnode_4200000001_beijing-gateway
+        - hnode_4200000008_guangzhou-gateway
+        - hnode_4200000024_shanghai-gateway
+        - hnode_4200000025_shenyang-gateway
+        - hnode_4200000026_shenzhen-gateway
+        - internetmap_toplogy.multimodal.map
+        - internetmap_geo.multimodal.map
+      retries: 60
+      interval: 2
+probes:
+  - name: Beijing gateway responds
+    type: exec
+    service: hnode_4200000001_beijing-gateway
+    command: curl -fsS http://10.1.1.10:50051/health
+    expect_stdout_contains: '"status": "ok"'
+    retries: 30
+    interval: 2
+  - name: Cross-city underlay route converges
+    type: ping
+    service: hnode_4200000001_beijing-probe
+    target: 10.40.1.20
+    count: 2
+    retries: 30
+    interval: 2
+test_programs: []

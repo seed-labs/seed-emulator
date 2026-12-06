@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "id": "ci",
+  "city_ids": [
+    "beijing",
+    "guangzhou",
+    "shanghai",
+    "shenyang",
+    "shenzhen"
+  ],
+  "underlay_link_ids": [
+    "link-004",
+    "link-014",
+    "link-017",
+    "link-025"
+  ],
+  "modal_connection_ids": [
+    "geonet-01",
+    "geonet-02",
+    "geonet-03",
+    "geonet-05"
+  ],
+  "endpoint_ids": [
+    "host1",
+    "server1"
+  ]
+}
