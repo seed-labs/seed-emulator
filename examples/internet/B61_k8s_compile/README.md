@@ -220,14 +220,18 @@ The helper can prepare or verify the control host and hypervisors:
 ./prepare.sh --verify-only
 ```
 
-The non-verify commands install packages, enable services, change group
-membership, and may configure passwordless sudo. Review `./prepare.sh --help`
-before using it on a shared host. If the script reports broken APT dependencies,
-review `sudo apt-get -s --fix-broken install` before attempting a repair. Log in
-again after the script adds the account to the libvirt, kvm, or docker group.
-The control role installs the version of kubectl matching the supplied K3s
-`v1.29.15+k3s1` under `~/.local/bin`. Add that directory to your shell's
-`PATH` if it is not already there.
+The non-verify commands use APT only if a required package or Docker Buildx is
+missing. They also enable required services, add missing group memberships, and
+may configure passwordless sudo. Review `./prepare.sh --help` before using it on
+a shared host. If APT is needed and reports broken dependencies, review
+`sudo apt-get -s --fix-broken install` before attempting a repair. Log in again
+after the script adds the account to the libvirt, kvm, or docker group.
+
+The control role installs kubectl `v1.29.15` for the supplied K3s
+`v1.29.15+k3s1` at `~/.local/share/seedemu/bin/kubectl`. The B61
+`K8sTools.py` uses that client automatically when present and otherwise uses
+the shell's `PATH`. Other kubectl copies are unchanged. Use the full path to
+run the prepared client directly for the inspection commands above.
 
 For local KVM, check that the filesystem containing your home directory has
 space for the downloaded image and growing VM disks. By default, the image,

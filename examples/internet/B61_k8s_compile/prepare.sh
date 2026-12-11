@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prepare an Ubuntu host for the B61 native KVM/K3s workflow.
+# Prepare an Ubuntu host for the B61 native KVM/K3s workflow. Install missing
+# packages and put B61's kubectl under ~/.local/share/seedemu/bin.
 #
 # Default role:
 #   control     The machine runs K8sTools.py and also acts as a KVM hypervisor.
@@ -103,53 +104,65 @@ fi
 TARGET_USER="$(id -un)"
 TARGET_HOME="$(getent passwd "${TARGET_USER}" | cut -d: -f6)"
 [ -n "${TARGET_HOME}" ] || die "cannot determine home directory for ${TARGET_USER}"
-export PATH="${TARGET_HOME}/.local/bin:${PATH}"
+KUBECTL_DIR="${TARGET_HOME}/.local/share/seedemu/bin"
+export PATH="${KUBECTL_DIR}:${TARGET_HOME}/.local/bin:${PATH}"
 
 requireCommand() {
     command -v "$1" >/dev/null 2>&1 || die "missing command: $1"
 }
 
+# Return whether $1=package is installed and configured, including held packages.
+isPackageInstalled() {
+    [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = "installed" ]
+}
+
+# Install only missing packages for ROLE, including Buildx when Docker lacks it.
 installPackages() {
     command -v apt-get >/dev/null 2>&1 || die "this script currently supports apt-based Ubuntu/Debian hosts"
     command -v docker >/dev/null 2>&1 || die "Docker is not installed; install Docker before running this script"
 
-    echo ">> Installing KVM/libvirt, SSH, rsync, networking, and Python YAML support"
-    sudo apt-get update
-    sudo apt-get check || die "host APT has broken dependencies; review 'sudo apt-get -s --fix-broken install' before retrying"
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-        acl \
-        python3-yaml \
-        qemu-kvm \
-        qemu-utils \
-        libvirt-daemon-system \
-        libvirt-clients \
-        virtinst \
-        openssh-client \
-        openssh-server \
-        rsync \
-        curl \
-        ca-certificates \
-        iproute2
+    local -a required=(
+        acl python3-yaml qemu-utils libvirt-daemon-system libvirt-clients
+        virtinst openssh-client openssh-server rsync curl ca-certificates iproute2
+    )
+    local qemu_package package missing_buildx=false
+    local -a missing=()
+    case "$(dpkg --print-architecture)" in
+        amd64|i386) qemu_package=qemu-system-x86 ;;
+        arm64|armhf) qemu_package=qemu-system-arm ;;
+        *) die "unsupported architecture for KVM: $(dpkg --print-architecture)" ;;
+    esac
+    required+=("${qemu_package}")
 
     if [ "${ROLE}" = "control" ]; then
-        echo ">> Installing Ansible on the control host"
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ansible-core
+        required+=(ansible-core)
     fi
-}
-
-ensureDockerBuildx() {
-    if docker buildx version >/dev/null 2>&1; then
+    for package in "${required[@]}"; do
+        if ! isPackageInstalled "${package}"; then
+            missing+=("${package}")
+        fi
+    done
+    if ! docker buildx version >/dev/null 2>&1; then
+        missing_buildx=true
+    fi
+    if [ "${#missing[@]}" -eq 0 ] && [ "${missing_buildx}" = "false" ]; then
+        echo ">> Required packages and Docker Buildx are already installed; skipping APT"
         return
     fi
 
-    echo ">> Docker Buildx is missing; installing the package available from the configured APT sources"
-    if apt-cache show docker-buildx-plugin >/dev/null 2>&1; then
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y docker-buildx-plugin
-    elif apt-cache show docker-buildx >/dev/null 2>&1; then
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y docker-buildx
-    else
-        die "neither docker-buildx-plugin nor docker-buildx is available from the configured APT sources"
+    sudo apt-get check || die "APT has broken dependencies and is needed to install missing host tools. Review 'sudo apt-get -s --fix-broken install' before retrying"
+    sudo apt-get update
+    if [ "${missing_buildx}" = "true" ]; then
+        if apt-cache show docker-buildx-plugin >/dev/null 2>&1; then
+            missing+=(docker-buildx-plugin)
+        elif apt-cache show docker-buildx >/dev/null 2>&1; then
+            missing+=(docker-buildx)
+        else
+            die "neither docker-buildx-plugin nor docker-buildx is available from the configured APT sources"
+        fi
     fi
+    echo ">> Installing missing packages: ${missing[*]}"
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing[@]}"
 }
 
 kubectlArchitecture() {
@@ -160,8 +173,14 @@ kubectlArchitecture() {
     esac
 }
 
+# Install KUBECTL_VERSION in KUBECTL_DIR and leave other kubectl copies alone.
 installKubectl() (
     local architecture temporary_dir checksum
+    if [ -x "${KUBECTL_DIR}/kubectl" ] && verifyKubectlVersion "${KUBECTL_DIR}/kubectl"; then
+        echo ">> Reusing kubectl from ${KUBECTL_DIR}"
+        return
+    fi
+
     architecture="$(kubectlArchitecture)"
     temporary_dir="$(mktemp -d)"
     trap 'rm -rf "${temporary_dir:-}"' EXIT
@@ -176,27 +195,40 @@ installKubectl() (
 
     checksum="$(cat "${temporary_dir}/kubectl.sha256")"
     printf '%s  %s\n' "${checksum}" "${temporary_dir}/kubectl" | sha256sum --check
-    install -d -m 0755 "${TARGET_HOME}/.local/bin"
-    install -m 0755 "${temporary_dir}/kubectl" "${TARGET_HOME}/.local/bin/kubectl"
+    install -d -m 0755 "${KUBECTL_DIR}"
+    install -m 0755 "${temporary_dir}/kubectl" "${KUBECTL_DIR}/kubectl"
 )
 
+# Enable required services and add missing groups for TARGET_USER.
 enableServicesAndPermissions() {
-    echo ">> Enabling libvirt, SSH, and Docker"
-    sudo systemctl enable --now libvirtd
-    sudo systemctl enable --now ssh
-    sudo systemctl enable --now docker
+    local service group configured_groups
+    for service in libvirtd ssh docker; do
+        if [ "${service}" = "ssh" ] && systemctl is-enabled --quiet ssh.socket && systemctl is-active --quiet ssh.socket; then
+            continue
+        fi
+        if ! systemctl is-enabled --quiet "${service}" || ! systemctl is-active --quiet "${service}"; then
+            echo ">> Enabling ${service}"
+            sudo systemctl enable --now "${service}"
+        fi
+    done
 
-    echo ">> Adding ${TARGET_USER} to libvirt, kvm, and docker groups"
-    local group
+    configured_groups=" $(id -nG "${TARGET_USER}") "
     for group in libvirt kvm docker; do
         getent group "${group}" >/dev/null 2>&1 || die "required group does not exist: ${group}"
-        sudo usermod -aG "${group}" "${TARGET_USER}"
+        if [[ "${configured_groups}" != *" ${group} "* ]]; then
+            echo ">> Adding ${TARGET_USER} to the ${group} group"
+            sudo usermod -aG "${group}" "${TARGET_USER}"
+        fi
     done
 }
 
 configurePasswordlessSudo() {
     if [ "${CONFIGURE_PASSWORDLESS_SUDO}" != "true" ]; then
         echo ">> Skipping passwordless sudo configuration"
+        return
+    fi
+    if sudo -kn -- bash -c ':' >/dev/null 2>&1; then
+        echo ">> Passwordless sudo is already available"
         return
     fi
 
@@ -230,8 +262,9 @@ ensureSshKey() {
     chmod 0644 "${ssh_key}.pub"
 }
 
+# Check $1=kubectl command against KUBECTL_VERSION.
 verifyKubectlVersion() {
-    kubectl version --client --output=json | python3 -c '
+    "$1" version --client --output=json | python3 -c '
 import json
 import sys
 
@@ -249,7 +282,7 @@ verifyHost() {
     local command_name
     for command_name in \
         python3 curl docker ssh scp ssh-keygen rsync ip bridge \
-        virsh virt-install qemu-img systemctl; do
+        virsh virt-install qemu-img getfacl setfacl systemctl; do
         requireCommand "${command_name}"
     done
 
@@ -257,7 +290,7 @@ verifyHost() {
     test -c /dev/kvm || die "/dev/kvm is missing; enable hardware virtualization or KVM passthrough"
 
     systemctl is-active --quiet libvirtd || die "libvirtd is not active"
-    systemctl is-active --quiet ssh || die "SSH service is not active"
+    systemctl is-active --quiet ssh || systemctl is-active --quiet ssh.socket || die "neither SSH service nor SSH socket is active"
     systemctl is-active --quiet docker || die "Docker service is not active"
 
     qemu-img --version
@@ -273,7 +306,7 @@ verifyHost() {
         requireCommand ansible-playbook
         requireCommand kubectl
         ansible-playbook --version
-        verifyKubectlVersion
+        verifyKubectlVersion kubectl
     fi
 
     # sudo verifies the daemons immediately. The unprivileged checks below
@@ -311,7 +344,6 @@ main() {
     if [ "${VERIFY_ONLY}" = "false" ]; then
         sudo -v
         installPackages
-        ensureDockerBuildx
         if [ "${ROLE}" = "control" ]; then
             installKubectl
         fi
