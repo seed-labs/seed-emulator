@@ -44,6 +44,73 @@ transit.generateRRTopology()
 4. **Connect local and aggregation PoPs.** Each local PoP connects to its nearest aggregation site. If the local PoP itself serves as an aggregation site, that connection stays within the PoP. Each aggregation site connects to two distinct core PoPs at other sites when available, or to the available core PoPs if there are fewer than two. An AS with only two PoPs connects them directly.
 5. **Expand each link across planes.** `plane_num` sets the number of core routers at every PoP, including local PoPs. In the default two-plane design, each edge router connects to both on-site core routers, and the two core routers connect directly to each other. Each inter-PoP link becomes one physical link per plane between the corresponding core routers. For example, the PoP at IX100 has edge router `r100` and core routers `e100c1` and `e100c2`.
 
+## Import a TopoHub graph
+
+Install the optional dependency from the SEED repository root with
+`python -m pip install -e '.[topohub]'`. From the A64 example directory, run
+either command to compile AS2 using an imported graph. The other four transit
+ASes use DS3. The first command uses the published AS4134 topology. The second
+chooses a 20-PoP graph and maps IX sites at random.
+
+```bash
+python mini_internet.py --as2-topohub caida/2024-08/4134 --output output-as4134
+python mini_internet.py --as2-topohub 20 --map-algorithm random --topology-seed 42 --output output-20
+```
+
+To place AS2's four IX sites in the matching AS4134 cities, pass a dictionary
+of IX IDs to source node IDs when creating the model.
+
+```python
+from seedemu.utilities import TopoHubTopology
+
+transit = base.getAutonomousSystem(2)
+ix_to_node = {
+    100: 1113,   # Chengdu
+    101: 66797,  # Beijing
+    102: 8532,   # Xi'an
+    105: 2425,   # Hangzhou
+}
+model = TopoHubTopology(dataset="caida/2024-08/4134", mapAlgorithm=ix_to_node)
+transit.generateNetworkTopology(model=model, plane_num=2, internal_pool="10.64.0.0/14")
+plan = transit.getTopologyplan()
+print(plan["dataset"], plan["edge_to_pop"])
+transit.generateRRTopology()
+```
+
+The A64 command accepts the same mapping as an inline JSON object.
+
+```bash
+python mini_internet.py --as2-topohub caida/2024-08/4134 \
+  --map-algorithm '{"100":1113,"101":66797,"102":8532,"105":2425}' --output output-as4134-cities
+```
+
+Use one entry for every IX attached to the target AS. Each value must be a node
+ID in the selected dataset. IXes at the same site must point to the same node,
+and distinct sites must point to distinct nodes. For a fixed dataset, changing
+the seed preserves the explicit mapping.
+
+For an exact total number of PoPs, use `TopoHubTopology(external_pop_num=20, seed=42)`.
+The model selects a complete CAIDA or Topology Zoo graph of that size. If no graph
+matches, the error lists nearby sizes. With an explicit dataset, omit
+`external_pop_num` or set it to zero. Explicit keys can also name a geographic
+SNDlib or backbone graph. Every vertex in an imported backbone graph becomes a
+simulated site, including submarine cable waypoints. Gabriel and pixel-based
+SNDlib graphs use planar coordinates.
+
+Omitting `mapAlgorithm` or passing `None` selects `"degree"`. The model matches
+the highest-weight IX site to the highest-degree source node, then continues in
+descending order. The seed breaks ties. Set `mapAlgorithm="random"` to sample
+distinct PoPs uniformly. A call-level `topologySeed` overrides the model seed.
+The plan records each original node's ID, name and `source_pos` (longitude,
+latitude). A mapped site uses the existing IX-facing routers' location. Each
+remaining site uses its source coordinates and contains only core routers.
+
+AS4134 has 125 nodes and 300 adjacencies. With AS2's four edge routers, two planes
+create 250 core routers and 733 link subnets. These include 125 within sites, 600
+between sites and 8 connecting edges to cores. Reserve a non-overlapping IPv4 pool
+with enough `/24` subnets. The example's `/14` provides 1,023 after the allocator skips the
+first subnet. [TopoHub dataset](https://github.com/piotrjurkiewicz/topohub/blob/7a6cc7f6bdddad87ea3e63c4d73dcb3ca14f98cb/data/caida/2024-08/4134.json)
+
 ## Route reflectors
 
 `generateRRTopology(rr_num=None)` honors an existing manual iBGP configuration. When the AS has a generated physical plan, the default is a full iBGP mesh for one PoP and two RRs for two or more PoPs. Pass `rr_num=0` to select a full mesh, or a positive integer to request that many RRs.

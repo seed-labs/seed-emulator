@@ -1,7 +1,12 @@
 """Plan PoP adjacencies and per-plane router links within an AS."""
 
+import json
 import math
+import re
 from abc import ABC, abstractmethod
+from collections import defaultdict
+from functools import lru_cache
+from importlib import resources
 from itertools import combinations
 from random import Random
 from statistics import median
@@ -30,20 +35,24 @@ class NetworkTopology(ABC):
         internal = [self._site_location(*point)
                     for point in snapshot.get("internal_locations", ())]
         plan = self._plan_pops(sites, internal, asn=snapshot.get("asn"), seed=topologySeed)
+        sites = plan.get("pops", sites)
         occupied = set(snapshot.get("reserved_names", ())) | set(snapshot["edges"])
         cores, links = self._expand_planes(sites, plan["pop_links"], plane_num, occupied)
         return {
             **plan, "pops": sites, "cores": cores, "links": links, "plane_num": plane_num,
             "has_aggregation_layer": any(site["aggregation"] for site in sites.values()),
-            "algorithm": self.algorithm or type(self).__name__, "seed": topologySeed,
+            "algorithm": self.algorithm or type(self).__name__,
+            "seed": plan.get("seed", topologySeed),
         }
 
     @abstractmethod
     def _plan_pops(self, sites, internal_locations, *, asn, seed):
-        """Set site roles and aggregation flags and return the inter-site plan.
+        """Plan PoPs and their adjacencies from the grouped IX attachments.
 
         Each entry in pop_links identifies an undirected link by its left and
-        right site IDs. A model may also return its own metrics.
+        right site IDs. Return a pops mapping when the model supplies its own
+        sites. A site without IX attachments supplies a core_prefix for naming
+        its per-plane routers. A model may also return its effective seed.
         """
 
     @staticmethod
@@ -83,8 +92,6 @@ class NetworkTopology(ABC):
             site["edges"].append(name)
             if not site["label"] and data.get("label"):
                 site["label"] = str(data["label"])
-        if not sites:
-            raise ValueError("At least one edge router must be attached to an IX")
         for site in sites.values():
             site["ix_ids"] = sorted(site["ix_weights"])
             site["pop_weight"] = sum(site["ix_weights"].values())
@@ -110,8 +117,8 @@ class NetworkTopology(ABC):
         links = []
 
         for site_id, site in sites.items():
-            # Colocated IXs share core routers named after the lowest IX ID.
-            prefix = f"e{site['ix_ids'][0]}c"
+            # IX sites use the lowest attached IX ID; internal sites supply a prefix.
+            prefix = f"e{site['ix_ids'][0]}c" if site["ix_ids"] else site["core_prefix"]
             for plane in range(1, plane_num + 1):
                 base = f"{prefix}{plane}"
                 name = base
@@ -155,6 +162,8 @@ class DS3Topology(NetworkTopology):
 
     def _plan_pops(self, sites, internal_locations, *, asn, seed):
         """Assign site roles, select aggregation sites, and connect the PoPs."""
+        if not sites:
+            raise ValueError("At least one edge router must be attached to an IX")
         cores, cut = self._classify_core_pops(sites)
         positions = [(site["lat"], site["lon"]) for site in sites.values()]
         scale, distances = self._distance_scale(positions, internal_locations)
@@ -341,3 +350,212 @@ class DS3Topology(NetworkTopology):
                 for target in data["core_uplinks"]:
                     pair = tuple(sorted((site, target)))
                     reasons.setdefault(pair, set()).add("aggregation-core")
+
+
+class TopoHubTopology(NetworkTopology):
+    """Map IX-facing sites onto an existing geographic topology from TopoHub."""
+
+    algorithm = "topohub"
+
+    # TopoHub drops the original SNDlib XML nodes.coordinatesType attribute.
+    # These SNDlib 1.0 networks explicitly declare geographical coordinates.
+    _GEOGRAPHIC_SNDLIB = frozenset((
+        "abilene", "brain", "cost266", "dfn-bwin", "dfn-gwin", "geant", "germany50",
+        "india35", "janos-us", "janos-us-ca", "nobel-eu", "nobel-germany",
+        "nobel-us", "pdh", "polska",
+    ))
+
+    def __init__(self, *, dataset: str | None = None, external_pop_num: int = 0,
+                 mapAlgorithm: str | dict[int | str, int | str] | None = None, seed: int = 42):
+        """Select a dataset by key or exact PoP count and configure IX mapping.
+
+        A positive external_pop_num selects a complete CAIDA or Topology Zoo
+        graph. Explicit keys also support backbone and geographic SNDlib graphs.
+        The default 'degree' pairs heavier IX sites with higher-degree PoPs.
+        'random' samples distinct PoPs uniformly. A dictionary assigns each IX
+        ID to an original dataset node ID. Co-located IXs share one assignment.
+        A call-level topologySeed overrides seed for random choices.
+        """
+        if type(external_pop_num) is not int or external_pop_num < 0:
+            raise ValueError("external_pop_num must be a nonnegative integer")
+        if (dataset is not None) == (external_pop_num > 0):
+            raise ValueError("Specify either dataset or a positive external_pop_num")
+        if dataset is not None:
+            if not isinstance(dataset, str) or not re.fullmatch(
+                r"(?:[A-Za-z0-9][A-Za-z0-9._-]*/)+[A-Za-z0-9][A-Za-z0-9._-]*", dataset
+            ):
+                raise ValueError("dataset must be a TopoHub key such as topozoo/Abilene")
+            family, _, name = dataset.partition("/")
+            if family == "sndlib" and name not in self._GEOGRAPHIC_SNDLIB:
+                raise ValueError(f"{dataset!r} does not declare geographic coordinates")
+            if family not in ("topozoo", "caida", "backbone", "sndlib"):
+                raise ValueError(f"PoPs need a geographic TopoHub dataset, got {dataset!r}")
+        self.ix_to_node = None
+        if isinstance(mapAlgorithm, dict):
+            self.map_algorithm = "custom"
+            self.ix_to_node = {}
+            for ix, node in mapAlgorithm.items():
+                if not isinstance(ix, (int, str)) or not str(ix).isdecimal():
+                    raise ValueError(f"Expected a nonnegative IX ID, got {ix!r}")
+                if type(node) not in (int, str) or node == "":
+                    raise ValueError(f"IX{ix} needs an integer or string TopoHub node ID")
+                ix = int(ix)
+                if ix in self.ix_to_node:
+                    raise ValueError(f"IX{ix} appears twice in the explicit mapping")
+                self.ix_to_node[ix] = str(node)
+        elif mapAlgorithm in (None, "degree", "random"):
+            self.map_algorithm = mapAlgorithm or "degree"
+        else:
+            raise ValueError("mapAlgorithm must be None, 'degree', 'random' or an IX-to-node dict")
+        if type(seed) is not int:
+            raise ValueError("seed must be an integer")
+        self.dataset = dataset
+        self.external_pop_num = external_pop_num
+        self.seed = seed
+
+    @classmethod
+    def _read_graph(cls, graph):
+        """Build geographic sites and their original undirected station adjacencies."""
+        if graph["directed"] or graph["multigraph"]:
+            raise ValueError("Expected a simple undirected PoP topology")
+        sites = {}
+        for node in graph["nodes"]:
+            site_id = str(node["id"])
+            if site_id in sites:
+                raise ValueError(f"Duplicate PoP ID {site_id!r}")
+            lon, lat = node["pos"]
+            lat, lon = cls._site_location(lat, lon)
+            sites[site_id] = {
+                "lat": lat, "lon": lon, "label": node.get("name") or site_id,
+                "source_id": node["id"], "source_name": node.get("name"),
+                "source_pos": list(node["pos"]), "edges": [], "cores": [], "ix_ids": [],
+                "ix_weights": {}, "pop_weight": 0, "role": "internal", "aggregation": False,
+            }
+            if "type" in node:
+                sites[site_id]["source_type"] = node["type"]
+        if not sites:
+            raise ValueError("Expected at least one PoP")
+        neighbors = {site: set() for site in sites}
+        for edge in graph["edges"]:
+            left, right = str(edge["source"]), str(edge["target"])
+            if left not in sites or right not in sites or left == right:
+                raise ValueError(f"Invalid inter-PoP link between {left!r} and {right!r}")
+            neighbors[left].add(right)
+            neighbors[right].add(left)
+
+        # Disconnected datasets cannot supply routes between all of their PoPs.
+        first = next(iter(sites))
+        visited = {first}
+        pending = [first]
+        while pending:
+            unvisited = neighbors[pending.pop()] - visited
+            visited.update(unvisited)
+            pending.extend(unvisited)
+        if len(visited) != len(sites):
+            raise ValueError("The TopoHub graph is disconnected")
+
+        links = []
+        for site in sorted(sites):
+            sites[site]["degree"] = len(neighbors[site])
+            links.extend({"left": site, "right": other, "reasons": ["topohub"]}
+                         for other in sorted(neighbors[site]) if site < other)
+        return sites, links
+
+    @classmethod
+    @lru_cache(maxsize=1)
+    def _size_catalog(cls):
+        """Index the installed package's connected geographic graphs by PoP count."""
+        catalog = defaultdict(list)
+        data = resources.files("topohub").joinpath("data")
+        pending = [(family, data.joinpath(family)) for family in ("caida", "topozoo")]
+        while pending:
+            prefix, directory = pending.pop()
+            for entry in directory.iterdir():
+                key = f"{prefix}/{entry.name}"
+                if entry.is_dir():
+                    pending.append((key, entry))
+                elif entry.name.endswith(".json"):
+                    with entry.open("r", encoding="utf-8") as stream:
+                        graph = json.load(stream)
+                    try:
+                        sites, _ = cls._read_graph(graph)
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    catalog[len(sites)].append(key[:-5])
+        return {size: sorted(keys) for size, keys in catalog.items()}
+
+    def _explicit_targets(self, groups, pops, dataset):
+        """Return one source PoP per IX site, in the order of the given groups."""
+        attached = {ix for group in groups for ix in group["ix_ids"]}
+        missing = attached - self.ix_to_node.keys()
+        extra = self.ix_to_node.keys() - attached
+        if missing or extra:
+            raise ValueError("IX mapping differs from the AS attachments "
+                             f"(missing {sorted(missing)}, unexpected {sorted(extra)})")
+        targets = []
+        for group in groups:
+            ix_ids = group["ix_ids"]
+            assigned = {self.ix_to_node[ix] for ix in ix_ids}
+            if len(assigned) != 1:
+                raise ValueError(f"Co-located IXs {ix_ids} must map to the same TopoHub node")
+            node = assigned.pop()
+            if node not in pops:
+                raise ValueError(f"IXs {ix_ids} map to unknown node {node!r} in {dataset}")
+            targets.append(node)
+        if len(set(targets)) != len(targets):
+            raise ValueError("Distinct IX sites must map to distinct TopoHub nodes")
+        return targets
+
+    def _plan_pops(self, sites, internal_locations, *, asn, seed):
+        """Map the existing IX sites and return all imported PoPs and their links."""
+        try:
+            import topohub
+        except ModuleNotFoundError as exc:
+            if exc.name != "topohub":
+                raise
+            raise ModuleNotFoundError("Install 'topohub' to use TopoHubTopology") from exc
+
+        seed = self.seed if seed is None else seed
+        dataset = self.dataset
+        if dataset is None:
+            catalog = self._size_catalog()
+            matches = catalog.get(self.external_pop_num)
+            if not matches:
+                nearest = sorted(catalog, key=lambda n: (abs(n - self.external_pop_num), n))[:3]
+                raise ValueError(f"No TopoHub graph has exactly {self.external_pop_num} PoPs. "
+                                 f"Nearest available sizes: {nearest}")
+            dataset = Random(seed).choice(matches)
+        try:
+            graph = topohub.get(dataset)
+        except KeyError as exc:
+            raise ValueError(f"TopoHub dataset {dataset!r} was not found") from exc
+        pops, links = self._read_graph(graph)
+        if len(sites) > len(pops):
+            raise ValueError(f"{dataset} has {len(pops)} PoPs for {len(sites)} IX sites")
+
+        groups = [sites[key] for key in sorted(sites)]
+        if self.ix_to_node is not None:
+            candidates = self._explicit_targets(groups, pops, dataset)
+        else:
+            rng = Random(seed)
+            candidates = sorted(pops)
+            rng.shuffle(candidates)
+            if self.map_algorithm == "degree":
+                # Stable sorting after shuffling uses the seed only to resolve ties.
+                rng.shuffle(groups)
+                groups.sort(key=lambda group: group["pop_weight"], reverse=True)
+                candidates.sort(key=lambda site: pops[site]["degree"], reverse=True)
+
+        edge_to_pop = {}
+        for group, site_id in zip(groups, candidates):
+            pops[site_id].update(group, role="edge")
+            edge_to_pop.update((edge, site_id) for edge in group["edges"])
+        for index, site_id in enumerate(sorted(pops), start=1):
+            if not pops[site_id]["edges"]:
+                suffix = site_id if site_id.isascii() and site_id.isdigit() else f"s{index}"
+                pops[site_id]["core_prefix"] = f"p{suffix}c"
+
+        return {
+            "pops": pops, "pop_links": links, "dataset": dataset, "seed": seed,
+            "map_algorithm": self.map_algorithm, "edge_to_pop": edge_to_pop,
+        }

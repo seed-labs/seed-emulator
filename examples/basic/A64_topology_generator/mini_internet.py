@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -16,7 +17,7 @@ from seedemu.compiler import Docker, Platform  # noqa: E402
 from seedemu.containerBundle import InternetMap  # noqa: E402
 from seedemu.core import Emulator, OptionMode, OptionRegistry  # noqa: E402
 from seedemu.layers import Base, Ebgp, Ibgp, Ospf, PeerRelationship, Routing  # noqa: E402
-from seedemu.utilities import DS3Topology, Makers  # noqa: E402
+from seedemu.utilities import DS3Topology, Makers, TopoHubTopology  # noqa: E402
 
 
 # Each IX location is a (latitude, longitude, city) tuple.
@@ -36,6 +37,18 @@ DEFAULT_OUTPUT = SCRIPT_DIR / "output-mini-internet"
 TOPOLOGY_MODELS = {"ds3": DS3Topology, "geo_des": DS3Topology}
 
 
+def parse_map_algorithm(value: str) -> str | dict:
+    """Accept a mapping mode or an inline JSON object keyed by IX ID."""
+    if value in ("degree", "random"):
+        return value
+    if value.lstrip().startswith("{"):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError as exc:
+            raise argparse.ArgumentTypeError(f"Invalid IX mapping JSON: {exc.msg}") from exc
+    raise argparse.ArgumentTypeError("Use degree, random, or a JSON object mapping IX IDs to node IDs")
+
+
 def parse_args() -> argparse.Namespace:
     """Parse the platform, output, and transit topology options."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -46,7 +59,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--hosts-per-as", type=int, default=2)
     parser.add_argument("--algorithm", choices=TOPOLOGY_MODELS, default="ds3",
                         help="inter-PoP topology model (geo_des is an alias for ds3)")
-    parser.add_argument("--topology-seed", type=int, help="random seed for inter-PoP links")
+    parser.add_argument("--as2-topohub", metavar="KEY_OR_COUNT",
+                        help="import a TopoHub dataset or an exact PoP count for AS2")
+    parser.add_argument("--map-algorithm", type=parse_map_algorithm, metavar="MODE_OR_JSON",
+                        help="degree (default), random, or a JSON object mapping IX IDs to node IDs")
+    parser.add_argument("--topology-seed", type=int, help="random seed for the topology models")
     parser.add_argument("--planes", type=int, default=2, help="planes per PoP (default 2)")
     parser.add_argument("--rr-num", type=int,
                         help="route reflectors per AS (default based on PoP count, 0 for full mesh)")
@@ -55,6 +72,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--skip-render", dest="render", action="store_false", default=True,
                         help="stop before rendering (use --dumpfile to save the emulator)")
     args = parser.parse_args()
+    if args.map_algorithm is not None and args.as2_topohub is None:
+        parser.error("--map-algorithm requires --as2-topohub")
     args.platform = args.platform or args.legacy_platform or "amd"
     return args
 
@@ -65,7 +84,7 @@ def resolve_platform(name: str) -> Platform:
 
 
 def build_emulator(hosts_per_as=2, *, plane_num=2, model=None, topology_seed=None,
-                   rr_num=None) -> Emulator:
+                   rr_num=None, as2_topohub=None) -> Emulator:
     """Configure six IXes and generate a backbone for each of the five transit ASes."""
     emu = Emulator()
     ebgp = Ebgp()
@@ -156,8 +175,10 @@ def build_emulator(hosts_per_as=2, *, plane_num=2, model=None, topology_seed=Non
         model = DS3Topology()
     for asn in transit_exchanges:
         transit = base.getAutonomousSystem(asn)
+        use_topohub = asn == 2 and as2_topohub is not None
         transit.generateNetworkTopology(
-            model=model, plane_num=plane_num, topologySeed=topology_seed,
+            model=as2_topohub if use_topohub else model, plane_num=plane_num,
+            topologySeed=topology_seed, internal_pool="10.64.0.0/14" if use_topohub else None,
         )
         transit.generateRRTopology(rr_num)
     return emu
@@ -175,10 +196,11 @@ def run(
     model=None,
     topology_seed=None,
     rr_num=None,
+    as2_topohub=None,
 ):
     """Save the emulator or render and compile the Docker deployment with InternetMap."""
     emu = build_emulator(hosts_per_as, plane_num=plane_num, model=model,
-                         topology_seed=topology_seed, rr_num=rr_num)
+                         topology_seed=topology_seed, rr_num=rr_num, as2_topohub=as2_topohub)
     if dumpfile is not None:
         emu.dump(dumpfile)
         return
@@ -200,6 +222,13 @@ def run(
 def main() -> int:
     """Build the mini Internet using the requested topology and platform."""
     args = parse_args()
+    as2_topohub = None
+    if args.as2_topohub is not None:
+        if args.as2_topohub.isdecimal():
+            as2_topohub = TopoHubTopology(external_pop_num=int(args.as2_topohub),
+                                          mapAlgorithm=args.map_algorithm)
+        else:
+            as2_topohub = TopoHubTopology(dataset=args.as2_topohub, mapAlgorithm=args.map_algorithm)
     run(
         dumpfile=args.dumpfile,
         hosts_per_as=args.hosts_per_as,
@@ -211,6 +240,7 @@ def main() -> int:
         model=TOPOLOGY_MODELS[args.algorithm](),
         topology_seed=args.topology_seed,
         rr_num=args.rr_num,
+        as2_topohub=as2_topohub,
     )
     return 0
 
