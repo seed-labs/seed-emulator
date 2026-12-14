@@ -1,14 +1,25 @@
 # T03 BayWatch
 
-两个规模共用 UDP/ICMP 采集代码。大规模主实验直接使用作者发布的 BayWatch EM 测量循环和 Diamond-Miner 查询。mini 用六节点菱形拓扑验证分流、撤支和恢复；large 使用 100 个 transit AS 的骨干，在三个 Topology Zoo 子图和一个跨 AS 交换点配置 WCMP，测量 GC 与 Recall、两种模式的成本以及路由故障。
+T03 在 SEED 仿真网络中运行原作者发布的 BayWatch EM，利用已知的路由器、链路和转发表核对探测结果。论文的两个实验都使用 [large-internet](large-internet/README.md) 的 100-AS 拓扑。
 
-| 目录 | 内容 |
+| 实验 | 测量内容 | 操作与结果 |
+| --- | --- | --- |
+| A · 多路径发现（实验一） | 固定 1,584 对源宿，将平均 GC 从 0 到 1 按 0.1 递增，比较 BayWatch EM 与 Diamond-Miner 的路由器和链路 Recall | [运行 A](large-internet/README.md#实验-a) · [四条曲线](large-internet/results/frozen-a-20261211/A-four-curves.pdf) · [结果表](large-internet/results/frozen-a-20261211/A-summary.csv) |
+| C · 路由故障监测（实验二） | 分别改变入口转发、下游可达性和 BGP 控制面，比较固定源的探针应答与业务影响 | [运行 C](large-internet/README.md#实验-c) · [六项实验与证据](large-internet/results/six-route-faults-20261211/README.md) |
+
+## 目录
+
+| 目录 | 用途 |
 | --- | --- |
-| [upstream/](upstream/README.md) | BayWatch 固定提交的作者原文件，以及实际调用和参考的函数清单 |
-| [code/](code/) | 我们编写的探针、容器内采集会话、采样预算估计、作者 EM 的数据适配和 SEED 接口延迟设置 |
-| [mini-internet/](mini-internet/README.md) | 六节点 Docker Compose 拓扑、`tc_baywatch.py`、`testing/` 下的采集、重算与绘图，以及原有 `results/` |
-| [large-internet/](large-internet/README.md) | `transit100_topozoo50` 的 Kubernetes 编译、实验布点、`tc_baywatch.py` 和 `testing/` 下的校准、实验与绘图 |
+| [code/](code/) | 两种规模共用的探针收发、原作者算法适配和链路延迟设置 |
+| `upstream/` | 本地保存的 BayWatch 原作者源码，Git 已忽略该目录。[获取固定版本](large-internet/README.md#复现-baywatch-em) |
+| [large-internet/](large-internet/README.md) | 100-AS 拓扑、K3s 编译与部署、WCMP 配置、实验脚本和结果 |
+| [mini-internet/](mini-internet/README.md) | 独立的六节点 Docker Compose 示例，用于验证分流、撤支和恢复 |
 
-BayWatch EM 的 A、B、C 的测量范围、成本和结果见[大规模实测报告](large-internet/results/t02-topozoo-author-v3-20261208/README.md)。整张底图及当前探针实际走到的范围见[全拓扑清单](large-internet/results/topology-coverage/README.md)。
+## 如何复现
 
-原 RR4954 的编译和部署资料单独保存在 [large-internet/rr4954/](large-internet/rr4954/README.md)。
+从仓库根目录进入大规模示例，按[环境准备](large-internet/README.md#复现-baywatch-em)安装依赖。已有测量记录可直接[离线重绘 A 并复核 C](large-internet/README.md#离线复核)。重新采集时，先[部署并检查仿真网络](large-internet/README.md#部署与可达性检查)，再选择 A 或 C。两个实验可单独运行，共用同一张底图时依次执行。
+
+```bash
+cd case_study/T03_baywatch/large-internet
+```

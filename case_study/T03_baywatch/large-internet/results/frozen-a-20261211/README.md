@@ -1,6 +1,6 @@
 # 实验 A · 1,584 对冻结源宿的四条 Recall 曲线
 
-在 T03 的 100-AS 网络上重测平均配置 GC 为 0、0.1 至 1.0 的 11 档。所有档和两种算法都使用同样的 1,584 对源宿及配对流种子。每档做一次配对测量。每个算法先合并全部源宿的逐流应答，再按固定全图真值计算路由器和无向边的 Recall。节点分母为 4,013，边分母为 7,011，零权重分支继续计入分母。[冻结的位置和选点证据](../gc0-endpoints-20261211/README.md)
+在 T03 的 100-AS 网络上测量平均配置 GC 为 0、0.1 至 1.0 的 11 档。所有档和两种算法都使用同样的 1,584 对源宿及配对流种子。每档做一次配对测量。每个算法先合并全部源宿的逐流应答，再按固定全图真值计算路由器和无向边的 Recall。节点分母为 4,013，边分母为 7,011，零权重分支继续计入分母。[冻结的位置和选点证据](../gc0-endpoints-20261211/README.md)
 
 ![同一坐标轴上的四条全图 Recall 曲线](A-four-curves.png)
 
@@ -32,4 +32,6 @@ GC=1 时，第 16 号源宿的 Kubernetes 探测会话曾在发出首批探针�
 
 [矢量 PDF](A-four-curves.pdf) · [11 档的实际发现数、Recall 与探针数](A-summary.csv) · [首轮配对测量](A-repetitions.csv) · [逐个源宿测量](A-trials.csv) · [逐节点发现次数](A-routers.csv) · [逐边发现次数](A-edges.csv)
 
-[实际使用的权重与路由计划](plan.json.gz) · [绘图与证据核对脚本](../../testing/plotFrozenA.py) · [逐包原始归档](/data/lxl/seedemu-t03-baywatch/results/frozen-a-20261211/packet-captures.tar) · [归档 SHA-256](packet-captures.sha256)
+[实际使用的权重与路由计划](plan.json.gz) · [绘图与证据核对脚本](../../testing/plotFrozenA.py) · [重新采集](../../README.md#实验-a) · [从汇总表重绘](../../README.md#离线复核)
+
+测量机单独保存逐包归档 `packet-captures.tar`。Git 中的汇总表可直接用于绘图。[归档 SHA-256](packet-captures.sha256)
