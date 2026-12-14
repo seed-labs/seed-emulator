@@ -1,0 +1,36 @@
+id: internet-t03-baywatch-mini
+name: BayWatch IPv4 multipath monitoring
+description: A source and a target share two weighted inter-AS paths controlled at the ingress router.
+runner: internet
+script: mini-internet.py
+platform: amd
+features: [mini-internet, ipv4, weighted-ecmp]
+compile:
+  output: output
+  clean: [output]
+  expected: [output/docker-compose.yml]
+  timeout: 300
+build:
+  timeout: 1200
+runtime:
+  compose: output/docker-compose.yml
+  readiness:
+    - name: six BayWatch nodes are running
+      type: compose-ps
+      services: [hnode_210_source, brdnode_210_ingress, brdnode_211_major, brdnode_212_minor, brdnode_213_merge, hnode_213_target]
+      retries: 15
+      interval: 2
+probes:
+  - name: source reaches target across routed diamond
+    type: ping
+    service: hnode_210_source
+    target: 198.18.35.10
+    count: 2
+    retries: 10
+    interval: 2
+  - name: ingress hashes flows using transport ports
+    type: exec
+    service: brdnode_210_ingress
+    command: >-
+      test "$(cat /proc/sys/net/ipv4/fib_multipath_hash_policy)" = 3 &&
+      test "$(cat /proc/sys/net/ipv4/fib_multipath_hash_fields)" = 55

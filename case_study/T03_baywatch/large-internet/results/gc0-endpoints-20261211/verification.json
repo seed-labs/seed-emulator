@@ -1,0 +1,111 @@
+{
+  "selection": {
+    "candidates": 248806,
+    "pairs": 1584,
+    "sources": 1072,
+    "sinks": 1384,
+    "total": {
+      "nodes": 4013,
+      "edges": 7011
+    },
+    "any_policy": {
+      "nodes": 4013,
+      "edges": 7011
+    },
+    "any_pair": {
+      "nodes": 4013,
+      "edges": 6930
+    },
+    "selected": {
+      "nodes": 4013,
+      "edges": 6930
+    },
+    "ttl1_edges": 7010,
+    "uncapped_edges": 6930,
+    "max_hops": 32,
+    "first_stage_pairs": 1232,
+    "added": 352,
+    "pilot_gaps": 353,
+    "gaps_with_extra_position": 353
+  },
+  "sources": 1072,
+  "destinations": 1384,
+  "endpoint_routers": 2118,
+  "endpoint_ases": 100,
+  "reachable_directions": 3168,
+  "followup_pairs": 28,
+  "initial_fixed32": {
+    "pass_index": 0,
+    "nodes": 3974,
+    "edges": 6616,
+    "theory_nodes": 4013,
+    "theory_edges": 6930,
+    "probes": 466176,
+    "statuses": {
+      "ttl-exceeded": 395571,
+      "icmp-2-3-3": 66701,
+      "timeout": 3904,
+      "off_path_adjacent_candidates": 280
+    },
+    "pairs": 1232,
+    "missing_observable_nodes": 39,
+    "missing_observable_edges": 314,
+    "pairs_with_unseen_items": 145
+  },
+  "initial_with_targeted128": {
+    "pass_index": 1,
+    "nodes": 3996,
+    "edges": 6757,
+    "theory_nodes": 4013,
+    "theory_edges": 6930,
+    "probes": 607744,
+    "statuses": {
+      "ttl-exceeded": 511301,
+      "icmp-2-3-3": 85826,
+      "timeout": 10617,
+      "off_path_adjacent_candidates": 351
+    },
+    "pairs": 1232,
+    "missing_observable_nodes": 17,
+    "missing_observable_edges": 173,
+    "pairs_with_unseen_items": 94
+  },
+  "frozen_fixed64": {
+    "pass_index": 0,
+    "nodes": 4010,
+    "edges": 6902,
+    "theory_nodes": 4013,
+    "theory_edges": 6930,
+    "probes": 974912,
+    "statuses": {
+      "ttl-exceeded": 806817,
+      "icmp-2-3-3": 153529,
+      "timeout": 14566,
+      "off_path_adjacent_candidates": 518
+    },
+    "pairs": 1584,
+    "missing_observable_nodes": 3,
+    "missing_observable_edges": 28,
+    "pairs_with_unseen_items": 28
+  },
+  "frozen_with_targeted128": {
+    "pass_index": 1,
+    "nodes": 4012,
+    "edges": 6923,
+    "theory_nodes": 4013,
+    "theory_edges": 6930,
+    "probes": 1007040,
+    "statuses": {
+      "ttl-exceeded": 834944,
+      "icmp-2-3-3": 157034,
+      "timeout": 15062,
+      "off_path_adjacent_candidates": 578
+    },
+    "pairs": 1584,
+    "missing_observable_nodes": 1,
+    "missing_observable_edges": 7,
+    "pairs_with_unseen_items": 8
+  },
+  "final_configured_gc": 0,
+  "post_cleanup_ready_pods": 4051
+}

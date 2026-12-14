@@ -1,0 +1,617 @@
+{
+  "trial_count": 10,
+  "parameters": {
+    "pilot": 6,
+    "explore": 6,
+    "cap": 128,
+    "confidence": 0.95
+  },
+  "phase_order": [
+    "initial",
+    "stable-1",
+    "stable-2",
+    "withdraw",
+    "steady-single",
+    "restore",
+    "steady-restored"
+  ],
+  "phases": {
+    "initial": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 150,
+        "probes": 300,
+        "exact_edge_sets": 8,
+        "true_edges_found": 18,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 150,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 150,
+        "probes": 300,
+        "exact_edge_sets": 8,
+        "true_edges_found": 18,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 150,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 10,
+        "shared_edges": 18,
+        "cold_only_edges": 0,
+        "history_only_edges": 0
+      },
+      "cold_first_four": {
+        "dual_snapshots": 10,
+        "minor_missing": 2
+      }
+    },
+    "stable-1": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 114,
+        "probes": 228,
+        "exact_edge_sets": 8,
+        "true_edges_found": 18,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 114,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 104,
+        "probes": 208,
+        "exact_edge_sets": 10,
+        "true_edges_found": 20,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 104,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 2,
+        "new_edge_fallbacks": 2,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 8,
+        "shared_edges": 18,
+        "cold_only_edges": 0,
+        "history_only_edges": 2
+      },
+      "cold_first_four": {
+        "dual_snapshots": 10,
+        "minor_missing": 2
+      }
+    },
+    "stable-2": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 109,
+        "probes": 218,
+        "exact_edge_sets": 7,
+        "true_edges_found": 17,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 109,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 80,
+        "probes": 160,
+        "exact_edge_sets": 10,
+        "true_edges_found": 20,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 80,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 7,
+        "shared_edges": 17,
+        "cold_only_edges": 0,
+        "history_only_edges": 3
+      },
+      "cold_first_four": {
+        "dual_snapshots": 10,
+        "minor_missing": 4
+      }
+    },
+    "withdraw": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 60,
+        "probes": 120,
+        "exact_edge_sets": 10,
+        "true_edges_found": 10,
+        "true_edge_opportunities": 10,
+        "spurious_edges": 0,
+        "complete_pairs": 60,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 80,
+        "probes": 160,
+        "exact_edge_sets": 10,
+        "true_edges_found": 10,
+        "true_edge_opportunities": 10,
+        "spurious_edges": 0,
+        "complete_pairs": 80,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 10,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 10
+      },
+      "set_comparison": {
+        "equal_snapshots": 10,
+        "shared_edges": 10,
+        "cold_only_edges": 0,
+        "history_only_edges": 0
+      },
+      "cold_first_four": {}
+    },
+    "steady-single": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 60,
+        "probes": 120,
+        "exact_edge_sets": 10,
+        "true_edges_found": 10,
+        "true_edge_opportunities": 10,
+        "spurious_edges": 0,
+        "complete_pairs": 60,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 70,
+        "probes": 140,
+        "exact_edge_sets": 10,
+        "true_edges_found": 10,
+        "true_edge_opportunities": 10,
+        "spurious_edges": 0,
+        "complete_pairs": 70,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 10,
+        "shared_edges": 10,
+        "cold_only_edges": 0,
+        "history_only_edges": 0
+      },
+      "cold_first_four": {}
+    },
+    "restore": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 111,
+        "probes": 222,
+        "exact_edge_sets": 9,
+        "true_edges_found": 19,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 111,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 121,
+        "probes": 242,
+        "exact_edge_sets": 9,
+        "true_edges_found": 19,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 121,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 9,
+        "new_edge_fallbacks": 9,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 10,
+        "shared_edges": 19,
+        "cold_only_edges": 0,
+        "history_only_edges": 0
+      },
+      "cold_first_four": {
+        "dual_snapshots": 10,
+        "minor_missing": 2
+      }
+    },
+    "steady-restored": {
+      "cold": {
+        "snapshots": 10,
+        "flows": 168,
+        "probes": 336,
+        "exact_edge_sets": 8,
+        "true_edges_found": 18,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 168,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 10,
+        "flows": 79,
+        "probes": 158,
+        "exact_edge_sets": 9,
+        "true_edges_found": 19,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 79,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 9,
+        "shared_edges": 18,
+        "cold_only_edges": 0,
+        "history_only_edges": 1
+      },
+      "cold_first_four": {
+        "dual_snapshots": 10,
+        "minor_missing": 3
+      }
+    }
+  },
+  "groups": {
+    "all_snapshots": {
+      "phases": [
+        "initial",
+        "stable-1",
+        "stable-2",
+        "withdraw",
+        "steady-single",
+        "restore",
+        "steady-restored"
+      ],
+      "cold": {
+        "snapshots": 70,
+        "flows": 772,
+        "probes": 1544,
+        "exact_edge_sets": 60,
+        "true_edges_found": 110,
+        "true_edge_opportunities": 120,
+        "spurious_edges": 0,
+        "complete_pairs": 772,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 70,
+        "flows": 684,
+        "probes": 1368,
+        "exact_edge_sets": 66,
+        "true_edges_found": 116,
+        "true_edge_opportunities": 120,
+        "spurious_edges": 0,
+        "complete_pairs": 684,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 21,
+        "new_edge_fallbacks": 11,
+        "witness_fallbacks": 10
+      },
+      "set_comparison": {
+        "equal_snapshots": 64,
+        "shared_edges": 110,
+        "cold_only_edges": 0,
+        "history_only_edges": 6
+      },
+      "cold_first_four": {
+        "dual_snapshots": 50,
+        "minor_missing": 13
+      }
+    },
+    "unchanged": {
+      "phases": [
+        "stable-1",
+        "stable-2",
+        "steady-single",
+        "steady-restored"
+      ],
+      "cold": {
+        "snapshots": 40,
+        "flows": 451,
+        "probes": 902,
+        "exact_edge_sets": 33,
+        "true_edges_found": 63,
+        "true_edge_opportunities": 70,
+        "spurious_edges": 0,
+        "complete_pairs": 451,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 40,
+        "flows": 333,
+        "probes": 666,
+        "exact_edge_sets": 39,
+        "true_edges_found": 69,
+        "true_edge_opportunities": 70,
+        "spurious_edges": 0,
+        "complete_pairs": 333,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 2,
+        "new_edge_fallbacks": 2,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 34,
+        "shared_edges": 63,
+        "cold_only_edges": 0,
+        "history_only_edges": 6
+      },
+      "cold_first_four": {
+        "dual_snapshots": 30,
+        "minor_missing": 9
+      }
+    },
+    "changed": {
+      "phases": [
+        "withdraw",
+        "restore"
+      ],
+      "cold": {
+        "snapshots": 20,
+        "flows": 171,
+        "probes": 342,
+        "exact_edge_sets": 19,
+        "true_edges_found": 29,
+        "true_edge_opportunities": 30,
+        "spurious_edges": 0,
+        "complete_pairs": 171,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 20,
+        "flows": 201,
+        "probes": 402,
+        "exact_edge_sets": 19,
+        "true_edges_found": 29,
+        "true_edge_opportunities": 30,
+        "spurious_edges": 0,
+        "complete_pairs": 201,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 19,
+        "new_edge_fallbacks": 9,
+        "witness_fallbacks": 10
+      },
+      "set_comparison": {
+        "equal_snapshots": 20,
+        "shared_edges": 29,
+        "cold_only_edges": 0,
+        "history_only_edges": 0
+      },
+      "cold_first_four": {
+        "dual_snapshots": 10,
+        "minor_missing": 2
+      }
+    },
+    "dual_branch": {
+      "phases": [
+        "initial",
+        "stable-1",
+        "stable-2",
+        "restore",
+        "steady-restored"
+      ],
+      "cold": {
+        "snapshots": 50,
+        "flows": 652,
+        "probes": 1304,
+        "exact_edge_sets": 40,
+        "true_edges_found": 90,
+        "true_edge_opportunities": 100,
+        "spurious_edges": 0,
+        "complete_pairs": 652,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 50,
+        "flows": 534,
+        "probes": 1068,
+        "exact_edge_sets": 46,
+        "true_edges_found": 96,
+        "true_edge_opportunities": 100,
+        "spurious_edges": 0,
+        "complete_pairs": 534,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 11,
+        "new_edge_fallbacks": 11,
+        "witness_fallbacks": 0
+      },
+      "set_comparison": {
+        "equal_snapshots": 44,
+        "shared_edges": 90,
+        "cold_only_edges": 0,
+        "history_only_edges": 6
+      },
+      "cold_first_four": {
+        "dual_snapshots": 50,
+        "minor_missing": 13
+      }
+    },
+    "single_branch": {
+      "phases": [
+        "withdraw",
+        "steady-single"
+      ],
+      "cold": {
+        "snapshots": 20,
+        "flows": 120,
+        "probes": 240,
+        "exact_edge_sets": 20,
+        "true_edges_found": 20,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 120,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 0,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 0
+      },
+      "history": {
+        "snapshots": 20,
+        "flows": 150,
+        "probes": 300,
+        "exact_edge_sets": 20,
+        "true_edges_found": 20,
+        "true_edge_opportunities": 20,
+        "spurious_edges": 0,
+        "complete_pairs": 150,
+        "timeouts": 0,
+        "other_icmp": 0,
+        "fallbacks": 10,
+        "new_edge_fallbacks": 0,
+        "witness_fallbacks": 10
+      },
+      "set_comparison": {
+        "equal_snapshots": 20,
+        "shared_edges": 20,
+        "cold_only_edges": 0,
+        "history_only_edges": 0
+      },
+      "cold_first_four": {}
+    }
+  },
+  "independent_audit": {
+    "initial": {
+      "fib_weights": {
+        "198.18.31.20": 3,
+        "198.18.32.20": 1
+      },
+      "flows": 256,
+      "probes": 512,
+      "complete_pairs": 256,
+      "branch_counts": {
+        "198.18.31.20": 205,
+        "198.18.32.20": 51
+      },
+      "unexpected_pairs": 0,
+      "minor_fraction_among_known_pairs": 0.19921875,
+      "timeouts": 0,
+      "statuses": {
+        "ttl-exceeded": 512
+      }
+    },
+    "withdraw": {
+      "fib_weights": {
+        "198.18.31.20": 1
+      },
+      "flows": 256,
+      "probes": 512,
+      "complete_pairs": 256,
+      "branch_counts": {
+        "198.18.31.20": 256,
+        "198.18.32.20": 0
+      },
+      "unexpected_pairs": 0,
+      "minor_fraction_among_known_pairs": 0.0,
+      "timeouts": 0,
+      "statuses": {
+        "ttl-exceeded": 512
+      }
+    },
+    "restore": {
+      "fib_weights": {
+        "198.18.31.20": 3,
+        "198.18.32.20": 1
+      },
+      "flows": 256,
+      "probes": 512,
+      "complete_pairs": 256,
+      "branch_counts": {
+        "198.18.31.20": 188,
+        "198.18.32.20": 68
+      },
+      "unexpected_pairs": 0,
+      "minor_fraction_among_known_pairs": 0.265625,
+      "timeouts": 0,
+      "statuses": {
+        "ttl-exceeded": 512
+      }
+    }
+  },
+  "calibration": {
+    "hash_policy": 3,
+    "hash_fields": 55,
+    "kernel": "6.8.12-birdrtbulk-k3c-fibref",
+    "distinct_flows": 64,
+    "consistent_flows": 64,
+    "probes": 256,
+    "branch_counts_first_pass": {
+      "198.18.31.20": 48,
+      "198.18.32.20": 16
+    }
+  }
+}

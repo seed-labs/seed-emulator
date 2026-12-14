@@ -1,0 +1,240 @@
+{
+  "reference": "Union of directed router-router adjacencies on complete native FIB paths for six fixed addresses. Each edge counts once per snapshot. A probe is one actual marked UDP send.",
+  "all_node_metric": "Same directed-edge union including host-access links.",
+  "totals": {
+    "seed": {
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 77,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 117,
+        "attempted": 240,
+        "sent": 240,
+        "incomplete": 0,
+        "complete_topologies": 7
+      }
+    },
+    "evaluation": {
+      "history": {
+        "snapshots": 60,
+        "reference_edges": 440,
+        "observed_edges": 427,
+        "all_node_reference_edges": 680,
+        "all_node_observed_edges": 652,
+        "attempted": 1015,
+        "sent": 979,
+        "incomplete": 36,
+        "complete_topologies": 51
+      },
+      "cold": {
+        "snapshots": 60,
+        "reference_edges": 440,
+        "observed_edges": 426,
+        "all_node_reference_edges": 680,
+        "all_node_observed_edges": 666,
+        "attempted": 1440,
+        "sent": 1400,
+        "incomplete": 40,
+        "complete_topologies": 46
+      }
+    },
+    "stable": {
+      "history": {
+        "snapshots": 40,
+        "reference_edges": 300,
+        "observed_edges": 294,
+        "all_node_reference_edges": 460,
+        "all_node_observed_edges": 439,
+        "attempted": 499,
+        "sent": 493,
+        "incomplete": 6,
+        "complete_topologies": 35
+      },
+      "cold": {
+        "snapshots": 40,
+        "reference_edges": 300,
+        "observed_edges": 289,
+        "all_node_reference_edges": 460,
+        "all_node_observed_edges": 449,
+        "attempted": 960,
+        "sent": 940,
+        "incomplete": 20,
+        "complete_topologies": 29
+      }
+    },
+    "changed": {
+      "history": {
+        "snapshots": 20,
+        "reference_edges": 140,
+        "observed_edges": 133,
+        "all_node_reference_edges": 220,
+        "all_node_observed_edges": 213,
+        "attempted": 516,
+        "sent": 486,
+        "incomplete": 30,
+        "complete_topologies": 16
+      },
+      "cold": {
+        "snapshots": 20,
+        "reference_edges": 140,
+        "observed_edges": 137,
+        "all_node_reference_edges": 220,
+        "all_node_observed_edges": 217,
+        "attempted": 480,
+        "sent": 460,
+        "incomplete": 20,
+        "complete_topologies": 17
+      }
+    }
+  },
+  "phases": {
+    "stable-1": {
+      "history": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 78,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 116,
+        "attempted": 128,
+        "sent": 128,
+        "incomplete": 0,
+        "complete_topologies": 8
+      },
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 74,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 114,
+        "attempted": 240,
+        "sent": 240,
+        "incomplete": 0,
+        "complete_topologies": 4
+      }
+    },
+    "stable-2": {
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 78,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 118,
+        "attempted": 240,
+        "sent": 240,
+        "incomplete": 0,
+        "complete_topologies": 8
+      },
+      "history": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 78,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 114,
+        "attempted": 110,
+        "sent": 110,
+        "incomplete": 0,
+        "complete_topologies": 8
+      }
+    },
+    "withdraw": {
+      "history": {
+        "snapshots": 10,
+        "reference_edges": 60,
+        "observed_edges": 60,
+        "all_node_reference_edges": 100,
+        "all_node_observed_edges": 100,
+        "attempted": 290,
+        "sent": 260,
+        "incomplete": 30,
+        "complete_topologies": 10
+      },
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 60,
+        "observed_edges": 60,
+        "all_node_reference_edges": 100,
+        "all_node_observed_edges": 100,
+        "attempted": 240,
+        "sent": 220,
+        "incomplete": 20,
+        "complete_topologies": 10
+      }
+    },
+    "steady-single": {
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 60,
+        "observed_edges": 60,
+        "all_node_reference_edges": 100,
+        "all_node_observed_edges": 100,
+        "attempted": 240,
+        "sent": 220,
+        "incomplete": 20,
+        "complete_topologies": 10
+      },
+      "history": {
+        "snapshots": 10,
+        "reference_edges": 60,
+        "observed_edges": 60,
+        "all_node_reference_edges": 100,
+        "all_node_observed_edges": 94,
+        "attempted": 100,
+        "sent": 94,
+        "incomplete": 6,
+        "complete_topologies": 10
+      }
+    },
+    "restore": {
+      "history": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 73,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 113,
+        "attempted": 226,
+        "sent": 226,
+        "incomplete": 0,
+        "complete_topologies": 6
+      },
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 77,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 117,
+        "attempted": 240,
+        "sent": 240,
+        "incomplete": 0,
+        "complete_topologies": 7
+      }
+    },
+    "steady-restored": {
+      "cold": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 77,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 117,
+        "attempted": 240,
+        "sent": 240,
+        "incomplete": 0,
+        "complete_topologies": 7
+      },
+      "history": {
+        "snapshots": 10,
+        "reference_edges": 80,
+        "observed_edges": 78,
+        "all_node_reference_edges": 120,
+        "all_node_observed_edges": 115,
+        "attempted": 161,
+        "sent": 161,
+        "incomplete": 0,
+        "complete_topologies": 9
+      }
+    }
+  },
+  "cold_edge_coverage": 0.9681818181818181,
+  "history_edge_recall": 0.9704545454545455,
+  "history_probes_vs_cold_savings": 0.3007142857142857
+}

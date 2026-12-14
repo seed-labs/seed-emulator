@@ -1,0 +1,11 @@
+layout,event,trials,fib_changes,edge_detections,all_ttl_address_changes,paired_packets,changed_replies,unpaired_packets,forward_rule_detections,mean_ttl3_tv,mean_switch_fraction,reverse_changes,standby_failures,small_ok,small_sent,large_ok,large_sent,large_emsgsize
+equal,no_change,3,0,0,0,22218,0,0,0,0.0,0.0,0,0,96,96,96,96,0
+equal,withdrawal,3,3,3,3,22218,720,0,3,0.48,0.48,0,0,96,96,96,96,0
+equal,weight_error,3,3,0,0,22218,615,0,3,0.41000000000000003,0.41000000000000003,0,0,96,96,96,96,0
+equal,return_switch,3,3,0,0,22218,0,0,0,0.0,0.0,3,0,96,96,96,96,0
+equal,route_mtu,3,3,0,0,22218,0,0,0,0.0,0.0,0,0,96,96,0,96,96
+equal,recovered,3,0,0,0,22218,0,0,0,0.0,0.0,0,0,96,96,96,96,0
+primary,standby_failure,3,3,0,0,22218,0,0,0,0.0,0.0,0,3,96,96,96,96,0
+primary,recovered,3,0,0,0,22218,0,0,0,0.0,0.0,0,0,96,96,96,96,0
+rare,rare_withdrawal,12,12,12,12,88872,30,0,12,0.005000000000000003,0.005,0,0,384,384,384,384,0
+rare,recovered,12,0,0,0,88872,7,0,0,0.0,0.0,0,0,384,384,384,384,0

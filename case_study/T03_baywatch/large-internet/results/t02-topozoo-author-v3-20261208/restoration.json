@@ -1,0 +1,499 @@
+{
+  "timestamp": "2026-12-08T12:05:02.201994+00:00",
+  "namespace": "seedemu-t03-baywatch-topozoo",
+  "pods": 4051,
+  "ready": 4051,
+  "passed": true,
+  "checks": [
+    {
+      "group": "heanet",
+      "site": [
+        "873",
+        "r1"
+      ],
+      "pod": "as873brd-r1-1.1.3.105-6dc886c696-6pt95",
+      "table": "20301",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "heanet",
+      "site": [
+        "873",
+        "e1c2"
+      ],
+      "pod": "as873r-e1c2-100.84.1.253-59c55f575b-77n9c",
+      "table": "20301",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "heanet",
+      "site": [
+        "873",
+        "e1c1"
+      ],
+      "pod": "as873r-e1c1-100.84.0.253-795997bbfb-sv46s",
+      "table": "20301",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "heanet",
+      "site": [
+        "873",
+        "e22c1"
+      ],
+      "pod": "as873r-e22c1-100.84.18.253-7c75759b4c-jzpcb",
+      "table": "20301",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "heanet",
+      "site": [
+        "873",
+        "e825c1"
+      ],
+      "pod": "as873r-e825c1-100.84.9.253-6f49c947b9-bprnp",
+      "table": "20301",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "heanet",
+      "site": [
+        "873",
+        "e205c1"
+      ],
+      "pod": "as873r-e205c1-100.84.15.253-6d44d97f89-2l589",
+      "table": "20301",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "r20"
+      ],
+      "pod": "as909brd-r20-1.20.3.141-6444ccd648-t65n9",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "e20c2"
+      ],
+      "pod": "as909r-e20c2-100.85.129.253-59c95bb89c-2xwv8",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "e20c1"
+      ],
+      "pod": "as909r-e20c1-100.85.128.253-6f5c9b956c-mn4sr",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "e18c1"
+      ],
+      "pod": "as909r-e18c1-100.85.131.253-7cccd898f6-c674g",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "e22c1"
+      ],
+      "pod": "as909r-e22c1-100.85.146.253-695bf4449d-zkbsw",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "e333c1"
+      ],
+      "pod": "as909r-e333c1-100.85.136.253-5cb695fbf-vxgq5",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "airtel",
+      "site": [
+        "909",
+        "e321c1"
+      ],
+      "pod": "as909r-e321c1-100.85.139.253-66b8f4c895-vw9q2",
+      "table": "20302",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "r40"
+      ],
+      "pod": "as926brd-r40-1.40.3.158-96d68d5cd-c6h2x",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "e40c2"
+      ],
+      "pod": "as926r-e40c2-100.86.81.253-5b6ff9f7dc-b2xxk",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "e40c1"
+      ],
+      "pod": "as926r-e40c1-100.86.80.253-5b849b8c54-xtz4j",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "e34c1"
+      ],
+      "pod": "as926r-e34c1-100.86.68.253-7449bbb46-9ncgv",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "e35c1"
+      ],
+      "pod": "as926r-e35c1-100.86.71.253-ff6489b7c-xfbxj",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "p12c1"
+      ],
+      "pod": "as926r-p12c1-100.86.84.254-667fc67c75-7dq8q",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "p8c1"
+      ],
+      "pod": "as926r-p8c1-100.86.78.254-8b6fdbc7c-fnh9j",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "navigata",
+      "site": [
+        "926",
+        "p11c1"
+      ],
+      "pod": "as926r-p11c1-100.86.83.254-79cb8f9dc5-m2hrr",
+      "table": "20303",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "1001",
+        "r18"
+      ],
+      "pod": "as1001brd-r18-1.18.3.233-b5676c7b6-7vrdv",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "1001",
+        "r13"
+      ],
+      "pod": "as1001brd-r13-1.13.3.233-574b6c6554-w7pl2",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "1001",
+        "r1"
+      ],
+      "pod": "as1001brd-r1-1.1.3.233-5f854667b7-wtvgj",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "873",
+        "r1"
+      ],
+      "pod": "as873brd-r1-1.1.3.105-6dc886c696-6pt95",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "875",
+        "r1"
+      ],
+      "pod": "as875brd-r1-1.1.3.107-dd75c5976-fvwxf",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "877",
+        "r1"
+      ],
+      "pod": "as877brd-r1-1.1.3.109-86b77b9945-p568c",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "878",
+        "r1"
+      ],
+      "pod": "as878brd-r1-1.1.3.110-55b6954548-ds684",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "881",
+        "r1"
+      ],
+      "pod": "as881brd-r1-1.1.3.113-cbfc65db7-4vlj9",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "884",
+        "r1"
+      ],
+      "pod": "as884brd-r1-1.1.3.116-86546b998b-rb97h",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "887",
+        "r1"
+      ],
+      "pod": "as887brd-r1-1.1.3.119-b889cf778-7nkq9",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "892",
+        "r1"
+      ],
+      "pod": "as892brd-r1-1.1.3.124-c8c7c7bb-jjwwq",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "899",
+        "r1"
+      ],
+      "pod": "as899brd-r1-1.1.3.131-6fc576d4cf-bmkpb",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "903",
+        "r1"
+      ],
+      "pod": "as903brd-r1-1.1.3.135-65b8744957-j62wg",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    },
+    {
+      "group": "inter_as",
+      "site": [
+        "889",
+        "r1"
+      ],
+      "pod": "as889brd-r1-1.1.3.121-6595564b5b-bwwn7",
+      "table": "20304",
+      "rules": [],
+      "routes": [],
+      "loopback_experiment_ips": [],
+      "fault_filters": [],
+      "passed": true
+    }
+  ]
+}

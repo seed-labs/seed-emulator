@@ -1,0 +1,4 @@
+geopy
+requests
+PyYAML>=6
+topohub==1.5.1
