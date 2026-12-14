@@ -1,0 +1,90 @@
+kind,item,on_any_policy_path,any_pair_observable,selected_observable,edge_observable_from_ttl1,edge_observable_without_max_hops,witness_pairs_64,witness_pairs_with_followup,status
+node,903/p143c1,1,1,1,,,0,0,within selected paths; no accepted witness
+edge,1005/e201c1 1005/e201c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e22c1 1005/e22c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/e297c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/p0c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/p1c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/p2c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/p4c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/p5c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c1 1005/p8c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c2 1005/p0c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c2 1005/p1c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c2 1005/p2c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c2 1005/p4c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c2 1005/p5c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/e297c2 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c1 1005/p0c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c1 1005/p1c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c1 1005/p2c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c1 1005/p4c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c1 1005/p5c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c1 1005/p8c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c2 1005/p1c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c2 1005/p2c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c2 1005/p4c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c2 1005/p5c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p0c2 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c1 1005/p1c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c1 1005/p2c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c1 1005/p4c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c1 1005/p5c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c1 1005/p8c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c2 1005/p2c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c2 1005/p4c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c2 1005/p5c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p1c2 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c1 1005/p2c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c1 1005/p4c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c1 1005/p5c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c1 1005/p8c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c2 1005/p4c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c2 1005/p5c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p2c2 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p4c1 1005/p4c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p4c1 1005/p5c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p4c1 1005/p8c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p4c2 1005/p5c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p4c2 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p5c1 1005/p5c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p5c1 1005/p8c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p5c2 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1005/p8c1 1005/p8c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1450/r10 985/r10,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1450/r32 878/r32,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1450/r33 878/r33,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1450/r36 878/r36,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1539/e354c1 1539/e861c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,1539/e354c2 1539/e861c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,2384/e861c1 2384/e861c2,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,873/e825c1 873/e825c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,877/r1 877/r18,1,0,0,0,0,0,0,first edge from probing source
+edge,886/e68c1 886/e68c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,898/p11c1 898/p9c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,898/p11c2 898/p9c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,903/e1c1 903/p143c1,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,903/e563c1 903/p17c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,903/e563c2 903/p17c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,903/p143c1 903/p143c2,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,903/p82c1 903/p82c2,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,905/p0c1 905/p2c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,905/p0c2 905/p2c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,909/e18c1 909/e18c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,921/e229c1 921/e229c2,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,921/e520c1 921/e520c2,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,947/e68c1 947/e68c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,950/e10c1 950/e10c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,957/e227c1 957/e332c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,957/e227c2 957/e332c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,957/e74c1 957/e74c2,1,1,1,1,1,0,0,within selected paths; no accepted witness
+edge,962/e252c1 962/e57c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,962/e252c2 962/e57c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,987/e22c1 987/e22c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,989/e118c1 989/e118c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,989/p10c1 989/p10c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,989/p10c1 989/p15c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,989/p10c2 989/p15c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,989/p15c1 989/p15c2,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,993/p1c1 993/p2c1,1,0,0,1,0,0,0,near end available at TTL 1 only
+edge,993/p1c2 993/p2c2,1,0,0,1,0,0,0,near end available at TTL 1 only

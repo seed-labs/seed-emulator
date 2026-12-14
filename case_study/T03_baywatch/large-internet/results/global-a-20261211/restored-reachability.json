@@ -1,0 +1,327 @@
+{
+  "timestamp": "2026-12-11T07:01:02.116127+00:00",
+  "namespace": "seedemu-t03-baywatch-topozoo",
+  "passed": true,
+  "directions": [
+    {
+      "pair": "ring",
+      "source": [
+        "1001",
+        "r1",
+        "net0"
+      ],
+      "target": [
+        "1001",
+        "r21",
+        "net2"
+      ],
+      "source_ip": "4.236.0.2",
+      "target_ip": "4.236.2.3",
+      "pod": "as1001brd-r1-1.1.3.233-5f854667b7-wtvgj",
+      "uid": "e5406b19-912d-44be-ac46-ec7c61c1ab81",
+      "route": [
+        {
+          "dst": "4.236.2.3",
+          "from": "4.236.0.2",
+          "gateway": "4.236.0.3",
+          "dev": "net0",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 4.236.2.3 (4.236.2.3) from 4.236.0.2 : 56(84) bytes of data.\n64 bytes from 4.236.2.3: icmp_seq=1 ttl=62 time=0.883 ms\n64 bytes from 4.236.2.3: icmp_seq=2 ttl=62 time=0.567 ms\n64 bytes from 4.236.2.3: icmp_seq=3 ttl=62 time=0.646 ms\n\n--- 4.236.2.3 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2012ms\nrtt min/avg/max/mdev = 0.567/0.698/0.883/0.134 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "ring",
+      "source": [
+        "1001",
+        "r21",
+        "net2"
+      ],
+      "target": [
+        "1001",
+        "r1",
+        "net0"
+      ],
+      "source_ip": "4.236.2.3",
+      "target_ip": "4.236.0.2",
+      "pod": "as1001brd-r21-1.21.3.233-7d885c69b7-lk7dr",
+      "uid": "1ea061c0-1496-4932-a21c-f0e0cad43c86",
+      "route": [
+        {
+          "dst": "4.236.0.2",
+          "from": "4.236.2.3",
+          "gateway": "4.236.2.2",
+          "dev": "net2",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 4.236.0.2 (4.236.0.2) from 4.236.2.3 : 56(84) bytes of data.\n64 bytes from 4.236.0.2: icmp_seq=1 ttl=62 time=0.698 ms\n64 bytes from 4.236.0.2: icmp_seq=2 ttl=62 time=0.621 ms\n64 bytes from 4.236.0.2: icmp_seq=3 ttl=62 time=0.655 ms\n\n--- 4.236.0.2 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2040ms\nrtt min/avg/max/mdev = 0.621/0.658/0.698/0.031 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "heanet",
+      "source": [
+        "873",
+        "e1c2",
+        "pnet3"
+      ],
+      "target": [
+        "873",
+        "e205c1",
+        "pnet42"
+      ],
+      "source_ip": "100.84.2.253",
+      "target_ip": "100.84.41.254",
+      "pod": "as873r-e1c2-100.84.1.253-59c55f575b-77n9c",
+      "uid": "6d692b9f-c614-4609-be3e-0fbfb4acca20",
+      "route": [
+        {
+          "dst": "100.84.41.254",
+          "from": "100.84.2.253",
+          "gateway": "100.84.24.253",
+          "dev": "pnet25",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 100.84.41.254 (100.84.41.254) from 100.84.2.253 : 56(84) bytes of data.\n64 bytes from 100.84.41.254: icmp_seq=1 ttl=62 time=0.705 ms\n64 bytes from 100.84.41.254: icmp_seq=2 ttl=62 time=0.638 ms\n64 bytes from 100.84.41.254: icmp_seq=3 ttl=62 time=0.499 ms\n\n--- 100.84.41.254 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2045ms\nrtt min/avg/max/mdev = 0.499/0.614/0.705/0.085 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "heanet",
+      "source": [
+        "873",
+        "e205c1",
+        "pnet42"
+      ],
+      "target": [
+        "873",
+        "e1c2",
+        "pnet3"
+      ],
+      "source_ip": "100.84.41.254",
+      "target_ip": "100.84.2.253",
+      "pod": "as873r-e205c1-100.84.15.253-6d44d97f89-2l589",
+      "uid": "67a91d7f-2388-4978-afb7-57ffd3e90d65",
+      "route": [
+        {
+          "dst": "100.84.2.253",
+          "from": "100.84.41.254",
+          "gateway": "100.84.35.254",
+          "dev": "pnet36",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 100.84.2.253 (100.84.2.253) from 100.84.41.254 : 56(84) bytes of data.\n64 bytes from 100.84.2.253: icmp_seq=1 ttl=62 time=0.526 ms\n64 bytes from 100.84.2.253: icmp_seq=2 ttl=62 time=0.547 ms\n64 bytes from 100.84.2.253: icmp_seq=3 ttl=62 time=0.583 ms\n\n--- 100.84.2.253 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2037ms\nrtt min/avg/max/mdev = 0.526/0.552/0.583/0.023 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "airtel",
+      "source": [
+        "909",
+        "e20c2",
+        "pnet3"
+      ],
+      "target": [
+        "909",
+        "e321c1",
+        "pnet40"
+      ],
+      "source_ip": "100.85.130.253",
+      "target_ip": "100.85.167.253",
+      "pod": "as909r-e20c2-100.85.129.253-59c95bb89c-2xwv8",
+      "uid": "c2f7b535-4bc7-4fd3-8054-0b05aaa87ab1",
+      "route": [
+        {
+          "dst": "100.85.167.253",
+          "from": "100.85.130.253",
+          "gateway": "100.85.150.253",
+          "dev": "pnet23",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 100.85.167.253 (100.85.167.253) from 100.85.130.253 : 56(84) bytes of data.\n64 bytes from 100.85.167.253: icmp_seq=1 ttl=62 time=0.808 ms\n64 bytes from 100.85.167.253: icmp_seq=2 ttl=62 time=0.652 ms\n64 bytes from 100.85.167.253: icmp_seq=3 ttl=62 time=0.503 ms\n\n--- 100.85.167.253 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2056ms\nrtt min/avg/max/mdev = 0.503/0.654/0.808/0.124 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "airtel",
+      "source": [
+        "909",
+        "e321c1",
+        "pnet40"
+      ],
+      "target": [
+        "909",
+        "e20c2",
+        "pnet3"
+      ],
+      "source_ip": "100.85.167.253",
+      "target_ip": "100.85.130.253",
+      "pod": "as909r-e321c1-100.85.139.253-66b8f4c895-vw9q2",
+      "uid": "5a99cdca-d2bb-49b2-939e-e8c4640fdcd1",
+      "route": [
+        {
+          "dst": "100.85.130.253",
+          "from": "100.85.167.253",
+          "gateway": "100.85.179.253",
+          "dev": "pnet52",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 100.85.130.253 (100.85.130.253) from 100.85.167.253 : 56(84) bytes of data.\n64 bytes from 100.85.130.253: icmp_seq=1 ttl=62 time=0.626 ms\n64 bytes from 100.85.130.253: icmp_seq=2 ttl=62 time=0.502 ms\n64 bytes from 100.85.130.253: icmp_seq=3 ttl=62 time=0.422 ms\n\n--- 100.85.130.253 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2045ms\nrtt min/avg/max/mdev = 0.422/0.516/0.626/0.083 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "navigata",
+      "source": [
+        "926",
+        "e40c2",
+        "pnet19"
+      ],
+      "target": [
+        "926",
+        "p11c1",
+        "pnet36"
+      ],
+      "source_ip": "100.86.82.253",
+      "target_ip": "100.86.99.253",
+      "pod": "as926r-e40c2-100.86.81.253-5b6ff9f7dc-b2xxk",
+      "uid": "6b0fd036-1125-48b5-bd8b-bbe4bed68c89",
+      "route": [
+        {
+          "dst": "100.86.99.253",
+          "from": "100.86.82.253",
+          "gateway": "100.86.92.254",
+          "dev": "pnet29",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 100.86.99.253 (100.86.99.253) from 100.86.82.253 : 56(84) bytes of data.\n64 bytes from 100.86.99.253: icmp_seq=1 ttl=62 time=0.672 ms\n64 bytes from 100.86.99.253: icmp_seq=2 ttl=62 time=0.628 ms\n64 bytes from 100.86.99.253: icmp_seq=3 ttl=62 time=0.505 ms\n\n--- 100.86.99.253 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2029ms\nrtt min/avg/max/mdev = 0.505/0.601/0.672/0.070 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "navigata",
+      "source": [
+        "926",
+        "p11c1",
+        "pnet36"
+      ],
+      "target": [
+        "926",
+        "e40c2",
+        "pnet19"
+      ],
+      "source_ip": "100.86.99.253",
+      "target_ip": "100.86.82.253",
+      "pod": "as926r-p11c1-100.86.83.254-79cb8f9dc5-m2hrr",
+      "uid": "5ec437fd-6847-43d2-bb4b-0387d5dbc0d5",
+      "route": [
+        {
+          "dst": "100.86.82.253",
+          "from": "100.86.99.253",
+          "gateway": "100.86.99.254",
+          "dev": "pnet36",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 100.86.82.253 (100.86.82.253) from 100.86.99.253 : 56(84) bytes of data.\n64 bytes from 100.86.82.253: icmp_seq=1 ttl=62 time=0.569 ms\n64 bytes from 100.86.82.253: icmp_seq=2 ttl=62 time=0.591 ms\n64 bytes from 100.86.82.253: icmp_seq=3 ttl=62 time=0.809 ms\n\n--- 100.86.82.253 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2033ms\nrtt min/avg/max/mdev = 0.569/0.656/0.809/0.108 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "inter_as",
+      "source": [
+        "1001",
+        "r13",
+        "net0"
+      ],
+      "target": [
+        "889",
+        "r1",
+        "net0"
+      ],
+      "source_ip": "4.236.0.3",
+      "target_ip": "4.124.0.2",
+      "pod": "as1001brd-r13-1.13.3.233-574b6c6554-w7pl2",
+      "uid": "44abe7cd-0d96-4880-98b4-04349032783a",
+      "route": [
+        {
+          "dst": "4.124.0.2",
+          "from": "4.236.0.3",
+          "gateway": "4.236.0.2",
+          "dev": "net0",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 4.124.0.2 (4.124.0.2) from 4.236.0.3 : 56(84) bytes of data.\n64 bytes from 4.124.0.2: icmp_seq=1 ttl=63 time=0.505 ms\n64 bytes from 4.124.0.2: icmp_seq=2 ttl=63 time=0.398 ms\n64 bytes from 4.124.0.2: icmp_seq=3 ttl=63 time=0.434 ms\n\n--- 4.124.0.2 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2045ms\nrtt min/avg/max/mdev = 0.398/0.445/0.505/0.044 ms\n",
+      "ping_error": ""
+    },
+    {
+      "pair": "inter_as",
+      "source": [
+        "889",
+        "r1",
+        "net0"
+      ],
+      "target": [
+        "1001",
+        "r13",
+        "net0"
+      ],
+      "source_ip": "4.124.0.2",
+      "target_ip": "4.236.0.3",
+      "pod": "as889brd-r1-1.1.3.121-6595564b5b-bwwn7",
+      "uid": "35b95906-0494-494a-ad02-2ea2a27f1609",
+      "route": [
+        {
+          "dst": "4.236.0.3",
+          "from": "4.124.0.2",
+          "gateway": "1.1.3.233",
+          "dev": "ix1",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "lookup_error": "",
+      "passed": true,
+      "ping": "PING 4.236.0.3 (4.236.0.3) from 4.124.0.2 : 56(84) bytes of data.\n64 bytes from 4.236.0.3: icmp_seq=1 ttl=63 time=0.537 ms\n64 bytes from 4.236.0.3: icmp_seq=2 ttl=63 time=0.399 ms\n64 bytes from 4.236.0.3: icmp_seq=3 ttl=63 time=0.428 ms\n\n--- 4.236.0.3 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2021ms\nrtt min/avg/max/mdev = 0.399/0.454/0.537/0.059 ms\n",
+      "ping_error": ""
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+compiler:
+  namespace: seedemu-t03-baywatch-topozoo
+  registryPrefix: 192.168.157.11:5057/t03-baywatch-topozoo
+  imagePullPolicy: IfNotPresent
+cni:
+  cniType: macvlan
+  localLinkCniType: macvlan
+fabric:
+  mtu: 1400
+  macvlanVlanMode: true
+  vlanTrunks:
+    - {name: trunk0, masterInterface: ens3, vlanStart: 1, vlanEnd: 4094}
+    - {name: trunk1, masterInterface: ens4, vlanStart: 1, vlanEnd: 4094}

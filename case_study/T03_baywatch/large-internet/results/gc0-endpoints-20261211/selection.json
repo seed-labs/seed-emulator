@@ -1,0 +1,29 @@
+{
+  "candidates": 248806,
+  "pairs": 1584,
+  "sources": 1072,
+  "sinks": 1384,
+  "total": {
+    "nodes": 4013,
+    "edges": 7011
+  },
+  "any_policy": {
+    "nodes": 4013,
+    "edges": 7011
+  },
+  "any_pair": {
+    "nodes": 4013,
+    "edges": 6930
+  },
+  "selected": {
+    "nodes": 4013,
+    "edges": 6930
+  },
+  "ttl1_edges": 7010,
+  "uncapped_edges": 6930,
+  "max_hops": 32,
+  "first_stage_pairs": 1232,
+  "added": 352,
+  "pilot_gaps": 353,
+  "gaps_with_extra_position": 353
+}

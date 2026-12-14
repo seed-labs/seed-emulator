@@ -1,0 +1,8 @@
+{
+  "edge": [
+    "877/r1",
+    "877/r18"
+  ],
+  "destination_dags_using_edge": 2,
+  "max_number_of_predecessors_of_near_router": 0
+}

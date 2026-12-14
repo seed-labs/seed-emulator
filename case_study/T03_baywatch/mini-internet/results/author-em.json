@@ -1,0 +1,134 @@
+{
+  "function": "em_estimate_layers_full",
+  "upstream_revision": "05dd244883386545a0c6c940a20784540567659b",
+  "source_path": "examples/utils/algorithm_em.py",
+  "source_sha256": "4da712c68456ef189adac5226f66ae69a5c18557fbf37a8c262d60744e2a5944",
+  "audit_sha256": "a4b5a30b7c82d722a7c46693152d5b4ba7298894a05a0d88c4f1d3b090eb02a5",
+  "numpy_version": "1.26.4",
+  "method": {
+    "H": 1,
+    "num_iters": 10,
+    "alpha": 1e-10,
+    "noise_scale": 0.0,
+    "initial_distribution": [
+      1.0
+    ],
+    "initial_transition": "uniform over observed successors of each responding parent",
+    "observations": "terminal reply IPs of complete same-flow TTL1/TTL2 pairs",
+    "probability": "conditional on parent and complete replies, support observed within each batch"
+  },
+  "phases": [
+    {
+      "phase": "initial",
+      "fib": {
+        "dst": "198.18.35.0/24",
+        "flags": [],
+        "nexthops": [
+          {
+            "gateway": "198.18.31.20",
+            "dev": "ix31",
+            "weight": 3,
+            "flags": []
+          },
+          {
+            "gateway": "198.18.32.20",
+            "dev": "ix32",
+            "weight": 1,
+            "flags": []
+          }
+        ]
+      },
+      "audited_pairs": 256,
+      "complete_pairs": 256,
+      "excluded_pairs": 0,
+      "excluded_status_pairs": [],
+      "transitions": [
+        {
+          "parent_ip": "198.18.30.254",
+          "complete_pairs": 256,
+          "successors": [
+            {
+              "ip": "198.18.31.20",
+              "response_pairs": 205,
+              "probability": 0.8007812499997651
+            },
+            {
+              "ip": "198.18.32.20",
+              "response_pairs": 51,
+              "probability": 0.199218750000235
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "withdraw",
+      "fib": {
+        "dst": "198.18.35.0/24",
+        "gateway": "198.18.31.20",
+        "dev": "ix31",
+        "flags": []
+      },
+      "audited_pairs": 256,
+      "complete_pairs": 256,
+      "excluded_pairs": 0,
+      "excluded_status_pairs": [],
+      "transitions": [
+        {
+          "parent_ip": "198.18.30.254",
+          "complete_pairs": 256,
+          "successors": [
+            {
+              "ip": "198.18.31.20",
+              "response_pairs": 256,
+              "probability": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "restore",
+      "fib": {
+        "dst": "198.18.35.0/24",
+        "flags": [],
+        "nexthops": [
+          {
+            "gateway": "198.18.31.20",
+            "dev": "ix31",
+            "weight": 3,
+            "flags": []
+          },
+          {
+            "gateway": "198.18.32.20",
+            "dev": "ix32",
+            "weight": 1,
+            "flags": []
+          }
+        ]
+      },
+      "audited_pairs": 256,
+      "complete_pairs": 256,
+      "excluded_pairs": 0,
+      "excluded_status_pairs": [],
+      "transitions": [
+        {
+          "parent_ip": "198.18.30.254",
+          "complete_pairs": 256,
+          "successors": [
+            {
+              "ip": "198.18.31.20",
+              "response_pairs": 188,
+              "probability": 0.7343749999998169
+            },
+            {
+              "ip": "198.18.32.20",
+              "response_pairs": 68,
+              "probability": 0.26562500000018313
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Python 3.10, with torch==2.1.1 installed from the CPU wheel index.
+numpy==1.26.4
+pandas==2.3.3
+diamond-miner==1.1.9
+pych-client==0.4.6
+pycaracal==0.14.7
+PyYAML==6.0.4
+matplotlib==3.10.9

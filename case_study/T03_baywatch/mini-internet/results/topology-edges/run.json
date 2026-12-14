@@ -1,0 +1,1511 @@
+{
+  "started_utc": "2026-11-20T07:34:37.495359+00:00",
+  "tag": "95e820bc550c8f4219109eedc291c243",
+  "repeats": 10,
+  "seed": 42617,
+  "addresses": {
+    "source": "198.18.30.10",
+    "ingress": "198.18.30.254",
+    "major": "198.18.31.20",
+    "minor": "198.18.34.10",
+    "merge": "198.18.35.254",
+    "target": "198.18.35.10"
+  },
+  "routers": [
+    "ingress",
+    "major",
+    "merge",
+    "minor"
+  ],
+  "candidate_pairs": [
+    [
+      "ingress",
+      "major"
+    ],
+    [
+      "ingress",
+      "merge"
+    ],
+    [
+      "ingress",
+      "source"
+    ],
+    [
+      "ingress",
+      "target"
+    ],
+    [
+      "major",
+      "ingress"
+    ],
+    [
+      "major",
+      "merge"
+    ],
+    [
+      "major",
+      "source"
+    ],
+    [
+      "major",
+      "target"
+    ],
+    [
+      "merge",
+      "ingress"
+    ],
+    [
+      "merge",
+      "minor"
+    ],
+    [
+      "merge",
+      "source"
+    ],
+    [
+      "merge",
+      "target"
+    ],
+    [
+      "minor",
+      "ingress"
+    ],
+    [
+      "minor",
+      "merge"
+    ],
+    [
+      "minor",
+      "source"
+    ],
+    [
+      "minor",
+      "target"
+    ],
+    [
+      "source",
+      "ingress"
+    ],
+    [
+      "source",
+      "major"
+    ],
+    [
+      "source",
+      "merge"
+    ],
+    [
+      "source",
+      "target"
+    ],
+    [
+      "target",
+      "ingress"
+    ],
+    [
+      "target",
+      "merge"
+    ],
+    [
+      "target",
+      "minor"
+    ],
+    [
+      "target",
+      "source"
+    ]
+  ],
+  "before": {
+    "source": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12644,
+          "ifname": "sourceLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.30.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.30.255",
+              "scope": "global",
+              "label": "sourceLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "198.18.30.254",
+          "dev": "sourceLan",
+          "flags": []
+        },
+        {
+          "dst": "198.18.30.0/24",
+          "dev": "sourceLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.30.10",
+          "flags": []
+        }
+      ]
+    },
+    "ingress": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12647,
+          "ifname": "ix32",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.32.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.32.255",
+              "scope": "global",
+              "label": "ix32",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12651,
+          "ifname": "sourceLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.30.254",
+              "prefixlen": 24,
+              "broadcast": "198.18.30.255",
+              "scope": "global",
+              "label": "sourceLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "link_index": 12653,
+          "ifname": "ix31",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.31.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.31.255",
+              "scope": "global",
+              "label": "ix31",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "dev": "sourceLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.30.254",
+          "flags": []
+        },
+        {
+          "dst": "198.18.31.0/24",
+          "dev": "ix31",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.31.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.32.0/24",
+          "dev": "ix32",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.32.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "flags": [],
+          "nexthops": [
+            {
+              "gateway": "198.18.31.20",
+              "dev": "ix31",
+              "weight": 3,
+              "flags": []
+            },
+            {
+              "gateway": "198.18.32.20",
+              "dev": "ix32",
+              "weight": 1,
+              "flags": []
+            }
+          ]
+        }
+      ]
+    },
+    "major": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12643,
+          "ifname": "ix31",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.31.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.31.255",
+              "scope": "global",
+              "label": "ix31",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12649,
+          "ifname": "ix33",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.33.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.33.255",
+              "scope": "global",
+              "label": "ix33",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "gateway": "198.18.31.10",
+          "dev": "ix31",
+          "flags": []
+        },
+        {
+          "dst": "198.18.31.0/24",
+          "dev": "ix31",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.31.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.33.0/24",
+          "dev": "ix33",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.33.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "gateway": "198.18.33.20",
+          "dev": "ix33",
+          "flags": []
+        }
+      ]
+    },
+    "minor": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12645,
+          "ifname": "ix32",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.32.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.32.255",
+              "scope": "global",
+              "label": "ix32",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12650,
+          "ifname": "ix34",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.34.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.34.255",
+              "scope": "global",
+              "label": "ix34",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "gateway": "198.18.32.10",
+          "dev": "ix32",
+          "flags": []
+        },
+        {
+          "dst": "198.18.32.0/24",
+          "dev": "ix32",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.32.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.34.0/24",
+          "dev": "ix34",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.34.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "gateway": "198.18.34.20",
+          "dev": "ix34",
+          "flags": []
+        }
+      ]
+    },
+    "merge": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12648,
+          "ifname": "targetLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.35.254",
+              "prefixlen": 24,
+              "broadcast": "198.18.35.255",
+              "scope": "global",
+              "label": "targetLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12652,
+          "ifname": "ix33",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.33.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.33.255",
+              "scope": "global",
+              "label": "ix33",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "link_index": 12654,
+          "ifname": "ix34",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.34.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.34.255",
+              "scope": "global",
+              "label": "ix34",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "gateway": "198.18.33.10",
+          "dev": "ix33",
+          "flags": []
+        },
+        {
+          "dst": "198.18.33.0/24",
+          "dev": "ix33",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.33.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.34.0/24",
+          "dev": "ix34",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.34.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "dev": "targetLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.35.254",
+          "flags": []
+        }
+      ]
+    },
+    "target": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12646,
+          "ifname": "targetLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.35.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.35.255",
+              "scope": "global",
+              "label": "targetLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "198.18.35.254",
+          "dev": "targetLan",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "dev": "targetLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.35.10",
+          "flags": []
+        }
+      ]
+    }
+  },
+  "after": {
+    "source": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12644,
+          "ifname": "sourceLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.30.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.30.255",
+              "scope": "global",
+              "label": "sourceLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "198.18.30.254",
+          "dev": "sourceLan",
+          "flags": []
+        },
+        {
+          "dst": "198.18.30.0/24",
+          "dev": "sourceLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.30.10",
+          "flags": []
+        }
+      ]
+    },
+    "ingress": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12647,
+          "ifname": "ix32",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.32.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.32.255",
+              "scope": "global",
+              "label": "ix32",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12651,
+          "ifname": "sourceLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.30.254",
+              "prefixlen": 24,
+              "broadcast": "198.18.30.255",
+              "scope": "global",
+              "label": "sourceLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "link_index": 12653,
+          "ifname": "ix31",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.31.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.31.255",
+              "scope": "global",
+              "label": "ix31",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "dev": "sourceLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.30.254",
+          "flags": []
+        },
+        {
+          "dst": "198.18.31.0/24",
+          "dev": "ix31",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.31.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.32.0/24",
+          "dev": "ix32",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.32.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "flags": [],
+          "nexthops": [
+            {
+              "gateway": "198.18.31.20",
+              "dev": "ix31",
+              "weight": 3,
+              "flags": []
+            },
+            {
+              "gateway": "198.18.32.20",
+              "dev": "ix32",
+              "weight": 1,
+              "flags": []
+            }
+          ]
+        }
+      ]
+    },
+    "major": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12643,
+          "ifname": "ix31",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.31.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.31.255",
+              "scope": "global",
+              "label": "ix31",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12649,
+          "ifname": "ix33",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.33.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.33.255",
+              "scope": "global",
+              "label": "ix33",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "gateway": "198.18.31.10",
+          "dev": "ix31",
+          "flags": []
+        },
+        {
+          "dst": "198.18.31.0/24",
+          "dev": "ix31",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.31.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.33.0/24",
+          "dev": "ix33",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.33.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "gateway": "198.18.33.20",
+          "dev": "ix33",
+          "flags": []
+        }
+      ]
+    },
+    "minor": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12645,
+          "ifname": "ix32",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.32.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.32.255",
+              "scope": "global",
+              "label": "ix32",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12650,
+          "ifname": "ix34",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.34.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.34.255",
+              "scope": "global",
+              "label": "ix34",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "gateway": "198.18.32.10",
+          "dev": "ix32",
+          "flags": []
+        },
+        {
+          "dst": "198.18.32.0/24",
+          "dev": "ix32",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.32.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.34.0/24",
+          "dev": "ix34",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.34.10",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "gateway": "198.18.34.20",
+          "dev": "ix34",
+          "flags": []
+        }
+      ]
+    },
+    "merge": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12648,
+          "ifname": "targetLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.35.254",
+              "prefixlen": 24,
+              "broadcast": "198.18.35.255",
+              "scope": "global",
+              "label": "targetLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "link_index": 12652,
+          "ifname": "ix33",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.33.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.33.255",
+              "scope": "global",
+              "label": "ix33",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "link_index": 12654,
+          "ifname": "ix34",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.34.20",
+              "prefixlen": 24,
+              "broadcast": "198.18.34.255",
+              "scope": "global",
+              "label": "ix34",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "198.18.30.0/24",
+          "gateway": "198.18.33.10",
+          "dev": "ix33",
+          "flags": []
+        },
+        {
+          "dst": "198.18.33.0/24",
+          "dev": "ix33",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.33.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.34.0/24",
+          "dev": "ix34",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.34.20",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "dev": "targetLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.35.254",
+          "flags": []
+        }
+      ]
+    },
+    "target": {
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "link_index": 12646,
+          "ifname": "targetLan",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "tbf",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_netnsid": 0,
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.35.10",
+              "prefixlen": 24,
+              "broadcast": "198.18.35.255",
+              "scope": "global",
+              "label": "targetLan",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "198.18.35.254",
+          "dev": "targetLan",
+          "flags": []
+        },
+        {
+          "dst": "198.18.35.0/24",
+          "dev": "targetLan",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.35.10",
+          "flags": []
+        }
+      ]
+    }
+  },
+  "capture_drops": {
+    "source": 0,
+    "ingress": 0,
+    "major": 0,
+    "minor": 0,
+    "merge": 0,
+    "target": 0
+  },
+  "finished_utc": "2026-11-20T07:35:03.455105+00:00"
+}
