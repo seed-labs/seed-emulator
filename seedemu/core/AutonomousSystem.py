@@ -11,8 +11,14 @@ from .Configurable import Configurable
 from .Customizable import Customizable
 from .Node import promote_to_real_world_router
 from ipaddress import IPv4Network
-from typing import Dict, List, Optional, Set, Tuple
+from itertools import count, islice
+from random import sample
+from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple
 import requests
+
+if TYPE_CHECKING:
+    from seedemu.layers.Base import Base
+    from seedemu.utilities.NetworkTopology import NetworkTopology
 
 RIS_PREFIXLIST_URL = 'https://stat.ripe.net/data/announced-prefixes/data.json'
 
@@ -55,6 +61,8 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
     """
 
     __asn: int
+    __base: Base | None = None
+    __topology_plan: dict | None = None
     __subnets: List[IPv4Network]
     __routers: Dict[str, Node]
     __hosts: Dict[str, Node]
@@ -68,18 +76,20 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
     __ospf_mode: str
     __ospf_mode_explicit: bool
 
-    def __init__(self, asn: int, subnetTemplate: str = "10.{}.0.0/16"):
+    def __init__(self, asn: int, subnetTemplate: str = "10.{}.0.0/16", *, base: Base | None = None):
         """!
         @brief AutonomousSystem constructor.
 
         @param asn ASN for this system.
         @param subnetTemplate (optional) template for assigning subnet.
+        @param base Base layer used to look up Internet exchanges before configuration.
         """
         super().__init__()
         self.__hosts = {}
         self.__routers = {}
         self.__nets = {}
         self.__asn = asn
+        self.__base = base
         self.__subnets = None if asn > 255 else list(IPv4Network(subnetTemplate.format(asn)).subnets(new_prefix = 24))
         self.__name_servers = []
         self.__clusters = {}
@@ -181,6 +191,71 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         self.setCoreForwarding(core_forwarding)
         return self
 
+    def generateRRTopology(self, rr_num: Optional[int] = None) -> AutonomousSystem:
+        """Choose the iBGP mode and mark route reflectors before rendering.
+
+        With a physical plan, prefer core routers at aggregation sites. Without
+        a plan, sample the requested number of reflectors from active iBGP
+        participants. A count of zero selects a full mesh.
+        """
+        if rr_num is not None and (type(rr_num) is not int or rr_num < 0):
+            raise ValueError("rr_num must be a nonnegative integer or None")
+        if self.hasIbgpMode():
+            return self
+        if self.__hasRouteReflectorConfig():
+            return self.setIbgpMode(IBGP_MODE_ROUTE_REFLECTOR)
+
+        plan = self.getTopologyplan()
+        if rr_num is None:
+            rr_num = 2 if plan is not None and len(plan["pops"]) >= 2 else 0
+        if rr_num == 0:
+            return self.setIbgpMode(IBGP_MODE_FULL_MESH)
+
+        participants = {
+            name for name in self.getIbgpParticipants()
+            if not self.getRouter(name).isControlPlaneDisabled("ibgp")
+        }
+        if rr_num >= len(participants):
+            raise ValueError(
+                f"Selecting {rr_num} route reflectors from {len(participants)} eligible "
+                f"iBGP routers in AS{self.__asn} would leave no clients"
+            )
+        if plan is None:
+            for name in sample(sorted(participants), rr_num):
+                self.getRouter(name).makeRouteReflector()
+            return self.setIbgpMode(IBGP_MODE_ROUTE_REFLECTOR)
+
+        sites = plan["pops"]
+        candidates = {name: core for name, core in plan["cores"].items() if name in participants}
+        if rr_num > len(candidates):
+            raise ValueError(
+                f"AS{self.__asn} needs {rr_num} route reflectors but has only "
+                f"{len(candidates)} eligible core routers"
+            )
+
+        site_counts = {}
+        plane_counts = {}
+
+        def priority(name):
+            """Rank aggregation sites first and spread reflectors across sites and planes."""
+            core = candidates[name]
+            pop, plane = core["pop"], core["plane"]
+            site = sites[pop]
+            return (not site["aggregation"], site_counts.get(pop, 0), plane_counts.get(plane, 0),
+                    site["ix_ids"], plane, name)
+
+        for _ in range(rr_num):
+            name = min(candidates, key=priority)
+            core = candidates.pop(name)
+            pop, plane = core["pop"], core["plane"]
+            site_counts[pop] = site_counts.get(pop, 0) + 1
+            plane_counts[plane] = plane_counts.get(plane, 0) + 1
+            self.getRouter(name).makeRouteReflector()
+
+        # Ibgp.configure() assigns the remaining participants to the default
+        # cluster and creates client sessions and ordinary sessions between RRs.
+        return self.setIbgpMode(IBGP_MODE_ROUTE_REFLECTOR)
+
     def setOspfMode(self, mode: str) -> AutonomousSystem:
         """!
         @brief Set the AS-level OSPF interface classification mode.
@@ -265,11 +340,15 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         if self.__bgp_scope == BGP_SCOPE_ALL_ROUTERS:
             return routers
 
+        # IX joins and cross-connects identify border routers before configure() sets their role.
+        ix_edges = {router for router, _ in self._getEdgeRouters()} if self.__base is not None else set()
         participants = [
             router for router in routers
             if (
                 (hasattr(router, "getBgpRole") and router.getBgpRole() == ROUTER_BGP_ROLE_EDGE)
                 or router.isBorderRouter()
+                or router in ix_edges
+                or router.getCrossConnects()
             )
         ]
         assert len(participants) > 0, (
@@ -549,6 +628,131 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         @returns asn.
         """
         return self.__asn
+
+    def _setBase(self, base: Base, *, if_missing: bool = False) -> None:
+        """Set the owning Base, preserving an existing reference when loading old scenarios."""
+        if not if_missing or self.__base is None:
+            self.__base = base
+
+    def _getEdgeRouters(self) -> list[tuple[Router, str]]:
+        """Return (router, IX network name) pairs from the declared network joins."""
+        if self.__base is None:
+            raise ValueError(f"Register AS{self.__asn} with a Base before looking up IX connections")
+        ix_names = {
+            self.__base.getInternetExchange(ix).getPeeringLan().getName()
+            for ix in self.__base.getInternetExchangeIds()
+        }
+        ix_names.difference_update(self.__nets)
+        return [(router, name) for router in self.__routers.values()
+                for name in sorted(ix_names.intersection(router._getPendingNetworkNames()))]
+
+    def _collect_snapshot(self) -> dict:
+        """Collect edge coordinates, IX weights, and internal router locations for the model."""
+        edges = {}
+        for router, ix_name in self._getEdgeRouters():
+            name = router.getName()
+            if name not in edges:
+                location = router.getGeo()
+                if location is None:
+                    raise ValueError(f"Set the coordinates of edge router {name} in AS{self.__asn} with setGeo()")
+                lat, lon, label = location
+                edges[name] = dict(lat=lat, lon=lon, label=label, ix_weights={})
+            # InternetExchange names each peering LAN ix<ID>.
+            ix = int(ix_name[2:])
+            edges[name]["ix_weights"][ix] = self.__base.getInternetExchange(ix).getWeight()
+
+        original_names = set(self.__routers)
+        if self.__topology_plan is not None:
+            original_names.difference_update(self.__topology_plan["cores"])
+        positions = []
+        for name in sorted(original_names - edges.keys()):
+            location = self.__routers[name].getGeo()
+            if location is not None:
+                positions.append(location[:2])
+        return dict(asn=self.__asn, edges=edges, internal_locations=positions,
+                    reserved_names=original_names | self.__hosts.keys())
+
+    def generateNetworkTopology(self, model: NetworkTopology | None = None, plane_num: int = 2,
+                                topologySeed: int | None = None,
+                                internal_pool: str | IPv4Network | None = None) -> AutonomousSystem:
+        """Generate and apply the AS physical topology before rendering.
+
+        The model uses plane_num and topologySeed to plan the routers and links.
+        Each new link receives a /24 from internal_pool or from the AS allocator.
+        """
+        if model is None:
+            from seedemu.utilities.NetworkTopology import DS3Topology
+            model = DS3Topology()
+        snapshot = self._collect_snapshot()
+        plan = model.generate(snapshot, plane_num=plane_num, topologySeed=topologySeed)
+        pool = IPv4Network(internal_pool) if internal_pool is not None else None
+        plan["internal_pool"] = str(pool) if pool is not None else None
+        if self.__topology_plan is not None:
+            # Network names and prefixes are assigned after the model produces the plan.
+            previous = self.__topology_plan
+            links = [{k: v for k, v in link.items() if k not in ("network", "prefix")}
+                     for link in previous["links"]]
+            if plan == {**previous, "links": links}:
+                return self
+            raise ValueError(f"AS{self.__asn} already has a different physical plan. "
+                             "Generate the new topology from the original scenario.")
+        self._apply_plan(plan, pool)
+        self.__topology_plan = plan
+        return self
+
+    def getTopologyplan(self) -> dict | None:
+        """Return the applied physical topology plan, or None before generation."""
+        return self.__topology_plan
+
+    def _apply_plan(self, plan: dict, pool: IPv4Network | None) -> None:
+        """Create core routers and links, recording each link's network name and prefix."""
+        links = plan["links"]
+        if any(router.getInterfaces() for router in self.__routers.values()):
+            raise ValueError(f"Generate the physical topology of AS{self.__asn} before calling render()")
+        if pool is None:
+            if len(links) > len(self.__subnets or ()):
+                raise ValueError(f"AS{self.__asn} has too few automatic subnets. "
+                                 f"Provide {len(links)} /24 subnets using internal_pool.")
+        else:
+            if pool.prefixlen > 24:
+                raise ValueError(f"Address pool {pool} is too small for a /24 link subnet")
+            subnets = pool.subnets(new_prefix=24)
+            if pool.prefixlen <= 16:
+                next(subnets)  # Skip the first /24 in pools of /16 or larger.
+            occupied = [net.getPrefix() for net in self.__nets.values()]
+            free = (net for net in subnets if not any(net.overlaps(used) for used in occupied))
+            prefixes = list(islice(free, len(links)))
+            if len(prefixes) != len(links):
+                raise ValueError(f"Address pool {pool} has too few available /24 subnets for {len(links)} links")
+
+        for site_id, site in plan["pops"].items():
+            for name in site["cores"]:
+                router = self.createRouter(name)
+                router.setGeo(site["lat"], site["lon"], site["label"])
+            for name in site["edges"] + site["cores"]:
+                router = self.getRouter(name)
+                router.setLabel("geo.lat", f"{site['lat']:.6f}")
+                router.setLabel("geo.lon", f"{site['lon']:.6f}")
+                router.setLabel("topology.pop", site_id)
+                router.setLabel("topology.pop_role", site["role"])
+                router.setLabel("topology.aggregation", str(site["aggregation"]).lower())
+                router.setLabel("topology.role", "core" if name in plan["cores"] else "edge")
+                if name in plan["cores"]:
+                    router.setLabel("topology.plane", str(plan["cores"][name]["plane"]))
+
+        names = (f"pnet{i}" for i in count(1) if f"pnet{i}" not in self.__nets)
+        for index, link in enumerate(links):
+            name = next(names)
+            prefix = "auto" if pool is None else str(prefixes[index])
+            net = self.createNetwork(name, prefix)
+            self.getRouter(link["left"]).joinNetwork(name)
+            self.getRouter(link["right"]).joinNetwork(name)
+            link.update(network=name, prefix=str(net.getPrefix()))
+
+        if pool is not None and self.__subnets:
+            # An explicit pool can overlap the AS pool. Reserve these prefixes for the new links.
+            allocated = set(prefixes)
+            self.__subnets = [net for net in self.__subnets if net not in allocated]
 
     def createNetwork(self, name: str, prefix: str = "auto", direct: bool = True, aac: AddressAssignmentConstraint = None) -> Network:
         """!

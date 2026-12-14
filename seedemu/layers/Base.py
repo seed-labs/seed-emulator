@@ -58,6 +58,12 @@ class Base(Layer, Graphable):
         self.__ixes = {}
         self.__name_servers = []
 
+    def __setstate__(self, state: dict) -> None:
+        """Restore Base references when loading emulators saved without them."""
+        self.__dict__.update(state)
+        for system in self.__ases.values():
+            system._setBase(self, if_missing=True)
+
     def getName(self) -> str:
         return "Base"
     
@@ -147,7 +153,7 @@ class Base(Layer, Graphable):
         @throws AssertionError if asn exists.
         """
         assert asn not in self.__ases, "as{} already exist.".format(asn)
-        self.__ases[asn] = AutonomousSystem(asn)
+        self.__ases[asn] = AutonomousSystem(asn, base=self)
         return self.__ases[asn]
 
     def getAutonomousSystem(self, asn: int) -> AutonomousSystem:
@@ -168,6 +174,7 @@ class Base(Layer, Graphable):
         @param asObject AS object.
         """
         asn = asObject.getAsn()
+        asObject._setBase(self)
         self.__ases[asn] = asObject
 
     def createInternetExchange(self, asn: int, prefix: str = "auto", aac: AddressAssignmentConstraint = None, create_rs=True, rsAddress = None) -> InternetExchange:

@@ -38,6 +38,33 @@ def makeTransitAs(base: Base, asn: int, exchanges: List[int],
 
     return transit_as
 
+
+def makeTransitAsWithLocation(
+    base: Base, asn: int, ixLocations: Dict[int, Tuple[float, float, str]]
+) -> AutonomousSystem:
+    """!
+    @brief Create a transit AS with one edge router at each specified IX.
+
+    @param base reference to the base layer.
+    @param asn ASN of the newly created AS.
+    @param ixLocations Map of IX IDs to (latitude, longitude, city) tuples.
+
+    @returns transit AS object.
+    """
+
+    transit_as = base.createAutonomousSystem(asn)
+
+    routers: Dict[int, Router] = {}
+
+    # Each edge router inherits the coordinates of its IX.
+    for ix, (lat, lon, city) in ixLocations.items():
+        routers[ix] = transit_as.createRouter('r{}'.format(ix))
+        routers[ix].joinNetwork('ix{}'.format(ix))
+        routers[ix].setGeo(lat, lon, city)
+
+    return transit_as
+
+
 def createHostsOnNetwork(emu: Emulator, the_as: AutonomousSystem, network: str, 
         services: List[Service], counter_start: int = 0):
     """!
