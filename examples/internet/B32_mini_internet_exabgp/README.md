@@ -9,42 +9,29 @@ AS180 peers with AS2/r100 at 10.100.0.2.
 AS180 announces 198.51.100.0/24.
 ```
 
-The purpose is to show how the `ExaBgpService` from
-`examples/basic/A13_exabgp` can be attached to a larger Internet emulator. AS2
-continues to use the normal mini-Internet routing stack; ExaBGP is an external
-BGP speaker that injects selected routes into AS2.
-
 ## Implementation
 
-The example first builds the B00 mini Internet:
+Reuse B00's existing Base and Ebgp layers. AS2 supplies transit to stub
+AS180. The optional `aRouter` selects the AS2 endpoint on IX100.
 
 ```python
 emu = mini_internet.build_emulator(hosts_per_as=hosts_per_as)
-```
+base = emu.getLayer("Base")
+ebgp = emu.getLayer("Ebgp")
 
-It then adds AS180 on IX100 and installs the ExaBGP service:
-
-```python
 as180 = base.createAutonomousSystem(180)
-as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
-
-exabgp_speaker = exabgp.install("as180_exabgp").setLocalAsn(180)
-# Prefer IX-based peering: the service resolves AS2's IX100 border router automatically.
-exabgp_speaker.addPeer(ix=100, peer_asn=2, router_relationship="customer")
-# Use router-based peering when multiple AS2 routers share IX100 and one must be selected explicitly.
-# exabgp_speaker.addPeerByRouter("r100", router_asn=2, router_relationship="customer")
-exabgp_speaker.addAnnouncement("198.51.100.0/24")
+speaker = as180.createRouter("exabgp", routingBackend="exabgp")
+speaker.joinNetwork("ix100", address="10.100.0.180")
+speaker.addAnnouncement("198.51.100.0/24")
+ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider, aRouter="r100")
 ```
 
-The active `addPeer()` call is the preferred form for the mini Internet because
-it describes the BGP relationship at the IX level: AS180 peers with AS2 at
-IX100. The service resolves the router automatically; in this topology, that
-router is `AS2/r100`. The commented `addPeerByRouter()` form is the escape hatch
-for topologies where the target AS has multiple routers on the same IX.
+The [A13 example](../../basic/A13_exabgp/README.md) describes the ExaBGP
+speaker and its control FIFO. The helper script targets `brdnode_180_exabgp` by default.
 
 ## Manual BGP Updates
 
-The ExaBGP service creates a manual control FIFO inside the ExaBGP container:
+The ExaBGP backend creates a manual control FIFO in the speaker container.
 
 ```text
 /run/exabgp/manual.in
@@ -108,6 +95,6 @@ python seedemu/testing/cli.py all examples/internet/B32_mini_internet_exabgp/exa
 ```
 
 The readiness stage checks representative B00 nodes plus the ExaBGP speaker.
-The probe stage checks ExaBGP-to-AS2 reachability and one representative B00
-path. The custom runtime test checks the generated BIRD peering, ExaBGP config,
-manual-control FIFO, and AS2's route table for the announced prefix.
+The probe checks ExaBGP-to-AS2 reachability. The runtime test checks the
+ExaBGP configuration and control FIFO, verifies that AS2/r100 learns the route
+from AS180, and confirms that AS2/r101 receives it over iBGP.

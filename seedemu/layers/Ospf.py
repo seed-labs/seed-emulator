@@ -190,6 +190,8 @@ class Ospf(Layer):
             for candidate in net.getAssociations():
                 role = candidate.getRole()
                 if role in {NodeRole.Router, NodeRole.BorderRouter, NodeRole.OpenVpnRouter}:
+                    if candidate.isBgpSpeakerOnly():
+                        continue
                     router_count += 1
             return router_count >= 2
         return False
@@ -225,6 +227,7 @@ class Ospf(Layer):
         for ((scope, type, name), obj) in reg.getAll().items():
             if type != 'rnode': continue
             router: Node = obj
+            if router.isBgpSpeakerOnly(): continue
             if router.getAsn() in self.__masked_asn: continue
 
             self._log('setting up OSPF for router as{}/{}...'.format(scope, name))

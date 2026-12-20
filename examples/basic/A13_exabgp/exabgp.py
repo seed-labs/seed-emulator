@@ -14,14 +14,13 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from seedemu.compiler import Docker, Platform
-from seedemu.core import Binding, Emulator, Filter
-from seedemu.layers import Base, Routing
-from seedemu.services import ExaBgpService
+from seedemu.core import Emulator
+from seedemu.layers import Base, Ebgp, PeerRelationship, Routing
 from seedemu.containerBundle import InternetMap
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build an ExaBGP service speaker example.")
+    parser = argparse.ArgumentParser(description="Build a stub AS with an ExaBGP router.")
     parser.add_argument("legacy_platform", nargs="?", choices=["amd", "arm"])
     parser.add_argument("--platform", choices=["amd", "arm"])
     parser.add_argument("--output", default=str(SCRIPT_DIR / "output"))
@@ -43,7 +42,7 @@ def build_emulator() -> Emulator:
 
     base = Base()
     routing = Routing()
-    exabgp = ExaBgpService()
+    ebgp = Ebgp()
 
     base.createInternetExchange(100)
 
@@ -52,19 +51,16 @@ def build_emulator() -> Emulator:
     as2.createRouter("router0").joinNetwork("net0").joinNetwork("ix100")
 
     as180 = base.createAutonomousSystem(180)
-    as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
+    speaker = as180.createRouter("exabgp", routingBackend="exabgp")
+    speaker.joinNetwork("ix100", address="10.100.0.180")
+    speaker.addAnnouncement("198.51.100.0/24")
 
-    exabgp_speaker = exabgp.install("as180_exabgp").setLocalAsn(180)
-    # Prefer IX-based peering: the service resolves the AS2 router on IX100 automatically.
-    exabgp_speaker.addPeer(ix=100, peer_asn=2, router_relationship="customer")
-    # Use router-based peering when multiple AS2 routers share IX100 and one must be selected explicitly.
-    # exabgp_speaker.addPeerByRouter("router0", router_asn=2, router_relationship="customer")
-    exabgp_speaker.addAnnouncement("198.51.100.0/24")
-    emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="exabgp")))
+    # AS2 provides transit to the stub AS180.
+    ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider)
 
     emu.addLayer(base)
     emu.addLayer(routing)
-    emu.addLayer(exabgp)
+    emu.addLayer(ebgp)
     return emu
 
 

@@ -4,10 +4,12 @@ from hashlib import sha1
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from seedemu.core import Router
+from seedemu.core.Node import ROUTING_BACKENDS
 from seedemu.core.enums import NetworkType
 
 
 BGP_SESSION_INTENTS_ATTR = "__bgp_session_intents"
+BGP_ANNOUNCEMENT_INTENTS_ATTR = "__bgp_announcement_intents"
 BGP_CONNECTED_EXPORT_ATTR = "__bgp_connected_export"
 BGP_CONNECTED_EXPORT_RENDERED_ATTR = "__bgp_connected_export_rendered"
 BGP_BOOTSTRAPPED_ATTR = "__bgp_bootstrapped"
@@ -22,6 +24,7 @@ DEFAULT_BGP_KEEPALIVE_TIME = 60
 
 BGP_BACKEND_BIRD = "bird"
 BGP_BACKEND_FRR = "frr"
+BGP_BACKEND_EXABGP = "exabgp"
 
 BGP_KIND_EBGP = "ebgp"
 BGP_KIND_IBGP = "ibgp"
@@ -105,14 +108,17 @@ BIRD_IBGP_PEER_TEMPLATE = """\
 {routeReflector}\
 """
 
-CONNECTED_EXPORT_FILTER = "filter { bgp_large_community.add(LOCAL_COMM); bgp_local_pref = 40; accept; }"
+BGP_LOCAL_PREF = 40
+CONNECTED_EXPORT_FILTER = (
+    "filter {{ bgp_large_community.add(LOCAL_COMM); bgp_local_pref = {}; accept; }}".format(BGP_LOCAL_PREF)
+)
 
 
 def get_bgp_backend(node: Router) -> str:
     """Return the router daemon backend used for BGP rendering."""
     backend = node.getRoutingBackend()
     value = str(backend or BGP_BACKEND_BIRD).strip().lower()
-    if value not in {BGP_BACKEND_BIRD, BGP_BACKEND_FRR}:
+    if value not in ROUTING_BACKENDS:
         raise ValueError("unsupported routing backend: {}".format(backend))
     return value
 
@@ -325,6 +331,22 @@ def get_bgp_sessions(node: Router) -> List[Dict[str, Any]]:
     return _assign_render_names(sessions)
 
 
+def record_bgp_announcement(node: Router, prefix: str) -> None:
+    """Record a normalized local prefix after Base has registered the router."""
+    prefixes = node.getAttribute(BGP_ANNOUNCEMENT_INTENTS_ATTR, [])
+    if prefix not in prefixes:
+        prefixes.append(prefix)
+
+
+def get_bgp_announcements(node: Router) -> List[str]:
+    """Return a copy of the configured BGP origin intent in declaration order."""
+    return list(node.getAttribute(BGP_ANNOUNCEMENT_INTENTS_ATTR) or [])
+
+
+def has_bgp_announcements(node: Router) -> bool:
+    return bool(node.getAttribute(BGP_ANNOUNCEMENT_INTENTS_ATTR))
+
+
 def mark_bgp_connected_export(node: Router) -> None:
     node.setAttribute(BGP_CONNECTED_EXPORT_ATTR, True)
 
@@ -411,7 +433,7 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
 
 def install_router_bgp_session(node: Router, session: Dict[str, Any]) -> Dict[str, Any]:
     normalized = record_bgp_session(node, session)
-    if not normalized["route_server_client"]:
+    if not normalized["route_server_client"] and not node.isBgpSpeakerOnly():
         mark_bgp_connected_export(node)
     return normalized
 

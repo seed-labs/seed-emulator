@@ -16,7 +16,7 @@ if str(REPO_ROOT) not in sys.path:
 from seedemu.compiler import Docker, Platform
 from seedemu.core import Binding, Emulator, Filter
 from seedemu.layers import Base, Ebgp, Ibgp, Mpls, Ospf, PeerRelationship, Routing
-from seedemu.services import ExaBgpService, WebService
+from seedemu.services import WebService
 from seedemu.containerBundle import InternetMap
 
 
@@ -126,8 +126,8 @@ def build_frr_route_reflector_slice(base: Base, ebgp: Ebgp) -> None:
     ebgp.addPrivatePeering(103, 3, 154, abRelationship=PeerRelationship.Provider)
 
 
-def build_exabgp_slice(base: Base, exabgp: ExaBgpService, emu: Emulator) -> None:
-    """Install ExaBGP as a Service + Binding speaker, never as a router backend."""
+def build_exabgp_slice(base: Base, ebgp: Ebgp) -> None:
+    """Pair a stub AS running ExaBGP with an FRR upstream."""
 
     base.createInternetExchange(104)
 
@@ -136,13 +136,10 @@ def build_exabgp_slice(base: Base, exabgp: ExaBgpService, emu: Emulator) -> None
     as4.createRouter("router0", routingBackend="frr").joinNetwork("net0").joinNetwork("ix104")
 
     as180 = base.createAutonomousSystem(180)
-    as180.createHost("exabgp").joinNetwork("ix104", address="10.104.0.180")
-
-    exabgp.install("as180_exabgp") \
-        .setLocalAsn(180) \
-        .addPeer("router0", router_asn=4, router_relationship="customer") \
-        .addAnnouncement(EXABGP_PREFIX)
-    emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="exabgp")))
+    speaker = as180.createRouter("exabgp", routingBackend="exabgp")
+    speaker.joinNetwork("ix104", address="10.104.0.180")
+    speaker.addAnnouncement(EXABGP_PREFIX)
+    ebgp.addPrivatePeeringByRouters(104, 4, "router0", 180, "exabgp", PeerRelationship.Provider)
 
 
 def build_mpls_readiness_slice(base: Base, ebgp: Ebgp, mpls: Mpls) -> None:
@@ -182,14 +179,13 @@ def build_emulator() -> Emulator:
     ibgp = Ibgp()
     ebgp = Ebgp()
     mpls = Mpls()
-    exabgp = ExaBgpService()
     web = WebService()
 
     build_route_server_slice(emu, base, ebgp, web)
     build_frr_route_server_slice(emu, base, ebgp, web)
     build_mixed_backend_slice(emu, base, ebgp, web)
     build_frr_route_reflector_slice(base, ebgp)
-    build_exabgp_slice(base, exabgp, emu)
+    build_exabgp_slice(base, ebgp)
     build_mpls_readiness_slice(base, ebgp, mpls)
 
     emu.addLayer(base)
@@ -198,7 +194,6 @@ def build_emulator() -> Emulator:
     emu.addLayer(ibgp)
     emu.addLayer(ebgp)
     emu.addLayer(mpls)
-    emu.addLayer(exabgp)
     emu.addLayer(web)
     return emu
 

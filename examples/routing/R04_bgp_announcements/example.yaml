@@ -1,0 +1,44 @@
+id: routing-r04-bgp-announcements
+name: BGP Announcements and Provider-Customer Policy
+description: Checks IPv4 origin, large communities and provider-customer exports across BIRD, FRR and ExaBGP.
+runner: internet
+script: bgp_announcements.py
+platform: amd
+features:
+  - routing-regression
+  - ebgp-private-peering
+  - bird
+  - frr
+  - exabgp-backend
+
+compile:
+  enabled: true
+  output: output
+  clean:
+    - output
+  expected:
+    - output/docker-compose.yml
+  timeout: 300
+
+build:
+  enabled: true
+  timeout: 1200
+
+runtime:
+  compose: output/docker-compose.yml
+  readiness:
+    - name: All five BGP routers are running
+      type: compose-ps
+      services:
+        - brdnode_2_r
+        - brdnode_4_r
+        - brdnode_3_r
+        - brdnode_150_r
+        - brdnode_180_r
+      retries: 40
+      interval: 3
+
+test_programs:
+  - name: BGP announcements and export policy
+    script: test_runtime.py
+    timeout: 240

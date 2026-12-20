@@ -184,6 +184,7 @@ class Mpls(Layer, Graphable):
 
         for obj in scope.getByType('rnode'):
             node: Node = obj
+            if node.isBgpSpeakerOnly(): continue
 
             is_edge = False
             for iface in node.getInterfaces():
@@ -207,6 +208,7 @@ class Mpls(Layer, Graphable):
                 continue
             if scope.has('rnode', nodename) and nodename not in names:
                 node = scope.get('rnode', nodename)
+                if node.isBgpSpeakerOnly(): continue
                 enodes.append(node)
                 names.add(nodename)
         return enodes

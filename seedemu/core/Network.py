@@ -428,12 +428,14 @@ class Network(Printable, Registrable, Vertex):
         """
         for __node in self.getAssociations():
             if __node.getRole() == NodeRole.BorderRouter:
+                if __node.isBgpSpeakerOnly(): continue
                 for __interface in __node.getInterfaces():
                     if __interface.getNet() == self:
                         return __interface.getAddress()
 
         for __node in self.getAssociations():
             if __node.getRole() == NodeRole.Router:
+                if __node.isBgpSpeakerOnly(): continue
                 for __interface in __node.getInterfaces():
                     if __interface.getNet() == self:
                         return __interface.getAddress()

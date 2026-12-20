@@ -4,7 +4,7 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 COMPOSE_FILE=${COMPOSE_FILE:-"$SCRIPT_DIR/output/docker-compose.yml"}
-SERVICE=${EXABGP_SERVICE:-hnode_180_exabgp}
+SERVICE=${EXABGP_SERVICE:-brdnode_180_exabgp}
 
 usage() {
     cat <<'EOF'
@@ -21,7 +21,7 @@ Examples:
 
 Environment:
   COMPOSE_FILE     Path to docker-compose.yml. Defaults to output/docker-compose.yml.
-  EXABGP_SERVICE   Compose service name. Defaults to hnode_180_exabgp.
+  EXABGP_SERVICE   Compose service name. Defaults to brdnode_180_exabgp.
 EOF
 }
 

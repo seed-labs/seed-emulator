@@ -94,13 +94,14 @@ class DHCPServer(Server):
 
         cur_scope = ScopedRegistry(scope, reg)
         for router in cur_scope.getByType('rnode'):
+            if router.isBgpSpeakerOnly(): continue
             if rif != None: break
             for riface in router.getInterfaces():
                 if riface.getNet() == hnet:
                     rif = riface
                     break
 
-        assert rif != None, 'Host {} in as{} in network {}: no router'.format(self.__node.getname, scope, hnet.getName())
+        assert rif != None, 'Host {} in as{} in network {}: no router capable of forwarding'.format(self.__node.getName(), scope, hnet.getName())
                 
         subnet = hnet.getPrefix().with_netmask.split('/')[0]
         netmask = hnet.getPrefix().with_netmask.split('/')[1]

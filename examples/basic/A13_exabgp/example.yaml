@@ -1,13 +1,13 @@
 id: basic-a13-exabgp
-name: ExaBGP Service
-description: A router-facing ExaBGP service speaker installed with Service and Binding APIs.
+name: ExaBGP Routing Backend
+description: A stub AS using ExaBGP to originate IPv4 routes to a BIRD upstream.
 runner: internet
 script: exabgp.py
 platform: amd
 features:
   - ipv4-default
-  - exabgp-service
-  - binding
+  - exabgp-backend
+  - routing-backend
   - ebgp-private-peering
   - bird
 
@@ -31,14 +31,14 @@ runtime:
       type: compose-ps
       services:
         - brdnode_2_router0
-        - hnode_180_exabgp
+        - brdnode_180_exabgp
       retries: 30
       interval: 2
 
 probes:
   - name: ExaBGP speaker reaches AS2 router on IX100
     type: ping
-    service: hnode_180_exabgp
+    service: brdnode_180_exabgp
     target: 10.100.0.2
     count: 3
     retries: 20

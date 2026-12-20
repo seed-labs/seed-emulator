@@ -64,7 +64,7 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
     __base: Base | None = None
     __topology_plan: dict | None = None
     __subnets: List[IPv4Network]
-    __routers: Dict[str, Node]
+    __routers: Dict[str, Router]
     __hosts: Dict[str, Node]
     __nets: Dict[str, Network]
     __name_servers: List[str]
@@ -336,8 +336,8 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         raise AssertionError("AS{} cannot allocate a default BGP cluster ID".format(self.__asn))
 
     def __getIbgpParticipantRouters(self) -> List[Router]:
-        routers = list(self.__routers.values())
-        if self.__bgp_scope == BGP_SCOPE_ALL_ROUTERS:
+        routers = [r for r in self.__routers.values() if not r.isBgpSpeakerOnly()]
+        if self.__bgp_scope == BGP_SCOPE_ALL_ROUTERS or (self.__routers and not routers):
             return routers
 
         # IX joins and cross-connects identify border routers before configure() sets their role.
@@ -795,13 +795,13 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         """
         return list(self.__nets.keys())
 
-    def createRouter(self, name: str, routingBackend: str = "bird") -> Node:
+    def createRouter(self, name: str, routingBackend: str = "bird") -> Router:
         """!
         @brief Create a router node.
 
         @param name name of the new node.
-        @param routingBackend routing daemon backend, bird or frr. Default to bird.
-        @returns Node.
+        @param routingBackend bird (default), frr, or exabgp for eBGP speakers.
+        @returns Router.
         """
         assert name not in self.__routers, 'Router with name {} already exists.'.format(name)
         self.__routers[name] = Router(name, NodeRole.Router, self.__asn, routingBackend=routingBackend)
@@ -853,12 +853,12 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         """
         return [router for name, router in self.__routers.items() if router.isBorderRouter() ]
 
-    def getRouter(self, name: str) -> Node:
+    def getRouter(self, name: str) -> Router:
         """!
         @brief Retrieve a router node.
 
         @param name name of the node.
-        @returns Node.
+        @returns Router.
         """
         return self.__routers[name]
 

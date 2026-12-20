@@ -1,6 +1,6 @@
 id: basic-a63-control-plane-regression
 name: Control-Plane Regression
-description: A compact regression topology for route-server, mixed BIRD/FRR, FRR route-reflector, ExaBGP service, and MPLS readiness coverage.
+description: A compact regression topology for route-server, mixed BIRD/FRR, FRR route-reflector, ExaBGP backend, and MPLS readiness coverage.
 runner: internet
 script: control_plane_regression.py
 platform: amd
@@ -14,7 +14,7 @@ features:
   - ibgp
   - ibgp-route-reflector
   - ospf
-  - exabgp-service
+  - exabgp-backend
   - mpls-readiness
 
 compile:
@@ -47,7 +47,7 @@ runtime:
         - rnode_3_client
         - brdnode_154_router0
         - brdnode_4_router0
-        - hnode_180_exabgp
+        - brdnode_180_exabgp
         - brdnode_20_r1
         - rnode_20_r2
         - rnode_20_r3

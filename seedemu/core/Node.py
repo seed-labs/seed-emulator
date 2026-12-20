@@ -12,7 +12,7 @@ from .Volume import BaseVolume
 from .Configurable import Configurable
 from .enums import NetworkType
 from .Visualization import Vertex
-from ipaddress import IPv4Address, IPv4Interface
+from ipaddress import IPv4Address, IPv4Interface, ip_network
 from typing import List, Dict, Set, Tuple, Optional
 from string import ascii_letters
 from random import choice
@@ -24,6 +24,7 @@ DEFAULT_SOFTWARE: List[str] = ['zsh', 'curl', 'nano', 'vim-nox', 'mtr-tiny', 'ip
 ROUTER_BGP_ROLE_EDGE = "edge"
 ROUTER_BGP_ROLE_CORE = "core"
 ROUTER_BGP_ROLES = {ROUTER_BGP_ROLE_EDGE, ROUTER_BGP_ROLE_CORE}
+ROUTING_BACKENDS = {"bird", "frr", "exabgp"}
 
 class File(Printable):
     """!
@@ -1149,6 +1150,8 @@ class Router(Node):
     __is_bgp_rr: bool
     __bgp_cluster_id: Optional[str]
     __routing_backend: str
+    # A class default also covers routers loaded from older emulator dumps.
+    __announcements: Optional[List[str]] = None
     __bgp_role: Optional[str]
     __disabled_control_planes: Set[str]
     __extensions: Dict[str, RouterExtension]
@@ -1288,15 +1291,14 @@ class Router(Node):
 
     def setRoutingBackend(self, backend: str) -> Router:
         """!
-        @brief Set the full routing daemon backend for this router.
+        @brief Set the routing backend for this router.
 
-        @param backend routing backend. Supported values are bird and frr.
-        ExaBGP is installed as a service speaker, not as a router backend.
+        @param backend bird, frr, or exabgp (an eBGP speaker).
 
         @returns self, for chaining API calls.
         """
         value = str(backend or "bird").strip().lower() or "bird"
-        assert value in {"bird", "frr"}, "unsupported routing backend: {}".format(backend)
+        assert value in ROUTING_BACKENDS, "unsupported routing backend: {}".format(backend)
         self.__routing_backend = value
         self.setLabel("seedemu_routing_backend", value)
         self.setLabel("seedemu_bgp_backend", value)
@@ -1304,11 +1306,34 @@ class Router(Node):
 
     def getRoutingBackend(self) -> str:
         """!
-        @brief Get the full routing daemon backend for this router.
+        @brief Get the routing backend for this router.
 
         @returns backend name.
         """
         return self.__routing_backend
+
+    def isBgpSpeakerOnly(self) -> bool:
+        """Return whether this router only originates routes over eBGP."""
+        return self.getRoutingBackend() == "exabgp"
+
+    def addAnnouncement(self, prefix: str) -> Router:
+        """Declare a local IPv4 prefix for the selected BGP backend."""
+        if super().getRole() == NodeRole.RouteServer:
+            raise ValueError("An IX route server cannot originate announcements")
+        network = ip_network(prefix, strict=False)
+        if network.version != 4:
+            raise ValueError("addAnnouncement supports IPv4 prefixes only")
+        # Model declarations must survive rnode and brdnode registration.
+        if self.__announcements is None:
+            self.__announcements = []
+        normalized = str(network)
+        if normalized not in self.__announcements:
+            self.__announcements.append(normalized)
+        return self
+
+    def getAnnouncements(self) -> List[str]:
+        """Return a copy of the prefixes declared in this topology, in order."""
+        return list(self.__announcements or [])
 
     def setLoopbackAddress(self, address: str):
         """!

@@ -26,12 +26,12 @@ can be run through `seedemu.testing`.
 | `A09_node_customization` | Demonstrates node customization, including adding programs and custom behavior to nodes. |
 | `A10_add_containers` | Demonstrates attaching existing containers to emulated networks with `attachCustomContainer`, adding visualization metadata, and registering the InternetMap bundle. It also points to the newer ContainerBundle approach in A14. |
 | `A12_bgp_mixed_backend` | Demonstrates mixed BIRD and FRR routing backends in the same IPv4 emulator topology. |
-| `A13_exabgp` | Demonstrates adding an ExaBGP speaker to the emulator and manually announcing or withdrawing routes through a helper script. |
+| `A13_exabgp` | Uses the ExaBGP routing backend in a stub AS and demonstrates manual announcements and withdrawals. |
 | `A15_toplogy_generator` | Demonstrates the NetworkX-based autonomous-system topology generator, including generated internal topology, eBGP attachment, iBGP mode selection, and topology artifacts. |
 | `A20_nano_internet` | Builds a very small Internet to demonstrate basic Internet-scale composition with transit and stub ASes. |
 | `A21_shadow_internet` | Demonstrates a shadow Internet topology for experimenting with a larger emulated Internet structure. |
 | `A62_route_reflector` | Demonstrates route-reflector use in transit ASes and compares iBGP designs with and without route reflection. |
-| `A63_control_plane_regression` | Provides a compact regression example covering BIRD route servers, mixed BIRD/FRR routers, route reflectors, ExaBGP binding, and MPLS/LDP readiness. |
+| `A63_control_plane_regression` | Provides a compact regression example covering BIRD route servers, mixed BIRD/FRR routers, route reflectors, an ExaBGP stub AS, and MPLS/LDP readiness. |
 | [A64_topology_generator](./A64_topology_generator/README.md) | Generate dual-plane backbones for the five transit ASes of a mini Internet using IX weights and PoP locations, with route reflectors for the larger ASes. |
 
 ## Running Tested Examples

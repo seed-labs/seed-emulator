@@ -148,7 +148,10 @@ def main() -> int:
         test.exec_check("AS4 learns ExaBGP static route", as4_router, "vtysh -c 'show ip bgp 198.51.100.0/24' | grep -q '198.51.100.0/24'", retries=15)
 
     if speaker:
-        test.exec_check("ExaBGP speaker process is running", speaker, "pgrep -f 'exabgp /etc/exabgp/exabgp.conf' >/dev/null", retries=15)
+        require_backend(test, speaker, "exabgp")
+        test.exec_check("AS180 disables IP forwarding", speaker, "grep -qx 0 /proc/sys/net/ipv4/ip_forward")
+        test.exec_check("AS180 runs no BIRD or FRR daemons", speaker, "! pgrep -x 'bird|bgpd|ospfd' >/dev/null")
+        test.exec_check("ExaBGP speaker process is running", speaker, "pgrep -f '[e]xabgp /etc/exabgp/exabgp.conf' >/dev/null", retries=15)
         test.exec_check("ExaBGP manual control FIFO is available", speaker, "test -p /run/exabgp/manual.in")
         test.exec_check("ExaBGP config peers with AS4 router", speaker, "grep -q 'neighbor 10.104.0.4' /etc/exabgp/exabgp.conf")
         test.exec_check("ExaBGP config announces static IPv4 route", speaker, "grep -q 'route 198.51.100.0/24 next-hop self' /etc/exabgp/exabgp.conf")

@@ -96,10 +96,17 @@ class ExternalConnectivityProvider():
         req_nodes = self.getExternalNodesForNet(net)
         # routers which request external access for some reason
         req_rnodes = [n for n in req_nodes if n.getRole() in router_roles]
+        for node in req_rnodes:
+            if node.isBgpSpeakerOnly():
+                raise ValueError("AS{}/{} cannot provide a real-world gateway with ExaBGP".format(
+                    node.getAsn(), node.getName()))
         if len(req_rnodes) > 0: rwr_candidates = req_rnodes
         else:
             # pick one of the routers associated to this net
-            rwr_candidates = [n for n in net.getAssociations() if n.getRole() in router_roles]
+            rwr_candidates = [n for n in net.getAssociations()
+                              if n.getRole() in router_roles and not n.isBgpSpeakerOnly()]
+        if req_nodes and not rwr_candidates:
+            raise ValueError("Network {} has no router capable of forwarding external traffic".format(net.getName()))
 
         for n in [n for n in req_nodes if n.getRole() not in router_roles]:
 
