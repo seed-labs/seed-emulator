@@ -94,7 +94,6 @@ BIRD_ROUTER_PEER_TEMPLATE = """\
 """
 
 BIRD_IBGP_PEER_TEMPLATE = """\
-{direct}\
 {passive}\
     hold time {holdTime};
     keepalive time {keepaliveTime};
@@ -102,7 +101,7 @@ BIRD_IBGP_PEER_TEMPLATE = """\
         table t_bgp;
         import all;
         export all;
-        {gateway};
+        igp table {igpTable};
 {nextHopSelf}\
     }};
     local {localAddress} as {localAsn};
@@ -286,7 +285,6 @@ def normalize_bgp_session(session: Dict[str, Any]) -> Dict[str, Any]:
         "local_asn": local_asn,
         "peer_address": peer_address,
         "peer_gateway": session.get("peer_gateway"),
-        "direct": bool(session.get("direct", False)),
         "peer_asn": peer_asn,
         "import_community": import_community,
         "local_pref": local_pref,
@@ -405,7 +403,6 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
             keepaliveTime=normalized["keepalive_time"],
         )
     if normalized["kind"] == BGP_KIND_IBGP:
-        # Shared-LAN peers use a direct session and next hop. Loopback peers need IGP lookup.
         return BIRD_IBGP_PEER_TEMPLATE.format(
             localAddress=normalized["local_address"],
             localAsn=normalized["local_asn"],
@@ -413,8 +410,7 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
             peerAsn=normalized["peer_asn"],
             holdTime=normalized["hold_time"],
             keepaliveTime=normalized["keepalive_time"],
-            direct="    direct;\n" if normalized["direct"] else "",
-            gateway="gateway direct" if normalized["direct"] else "igp table " + normalized["igp_table"],
+            igpTable=normalized["igp_table"],
             nextHopSelf="        next hop self;\n" if normalized["next_hop_self"] else "",
             passive="    passive yes;\n" if normalized["passive"] else "",
             routeReflector=(

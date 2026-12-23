@@ -8,6 +8,7 @@ from ._bgp_metadata import (
     BGP_KIND_IBGP,
     DEFAULT_BGP_HOLD_TIME,
     DEFAULT_BGP_KEEPALIVE_TIME,
+    get_ospf_interface_intents,
     install_router_bgp_session,
     normalize_bgp_timers,
 )
@@ -145,6 +146,15 @@ class Ibgp(Layer, Graphable):
 
     def _configureBgpSpeakerPair(self, speaker: Router, peer: Router, igp_table: str):
         src, dst, via, reverse_via = self._resolveBgpSpeakerEndpoints(speaker, peer)
+        peer_table = igp_table
+        # Only the forwarding peer needs to resolve the speaker's next hop.
+        if via is None and igp_table == "t_ospf" and not peer.isBgpSpeakerOnly():
+            lan = next(i.getNet() for i in peer.getInterfaces() if i.getAddress() == dst)
+            ospf = get_ospf_interface_intents(peer)
+            # A masked LAN is absent from OSPF, while a passive LAN is still advertised.
+            if lan.isDirect() and lan.getName() not in ospf["active"] + ospf["passive"]:
+                peer_table = "t_direct"
+
         for local, remote, address, neighbor, gateway in (
             (speaker, peer, src, dst, via), (peer, speaker, dst, src, reverse_via)
         ):
@@ -157,8 +167,7 @@ class Ibgp(Layer, Graphable):
                 "local_address": str(address),
                 "peer_address": str(neighbor),
                 "peer_gateway": str(gateway) if gateway else None,
-                "direct": via is None,
-                "igp_table": igp_table,
+                "igp_table": peer_table if local is peer else igp_table,
                 "passive": local is peer,
                 "route_reflector_client": reflector,
                 "route_reflector_cluster_id": local.getBgpClusterId() if reflector else None,

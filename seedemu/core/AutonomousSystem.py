@@ -338,7 +338,7 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
     def __getIbgpParticipantRouters(self) -> List[Router]:
         # BGP-only speakers use explicit iBGP sessions outside the automatic mesh and RR selection.
         routers = [r for r in self.__routers.values() if not r.isBgpSpeakerOnly()]
-        if self.__bgp_scope == BGP_SCOPE_ALL_ROUTERS or (self.__routers and not routers):
+        if self.__bgp_scope == BGP_SCOPE_ALL_ROUTERS:
             return routers
 
         # IX joins and cross-connects identify border routers before configure() sets their role.
