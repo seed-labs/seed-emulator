@@ -428,6 +428,7 @@ class Network(Printable, Registrable, Vertex):
         """
         for __node in self.getAssociations():
             if __node.getRole() == NodeRole.BorderRouter:
+                # A BGP-only speaker can have the border role without forwarding packets.
                 if __node.isBgpSpeakerOnly(): continue
                 for __interface in __node.getInterfaces():
                     if __interface.getNet() == self:
@@ -435,6 +436,7 @@ class Network(Printable, Registrable, Vertex):
 
         for __node in self.getAssociations():
             if __node.getRole() == NodeRole.Router:
+                # The fallback gateway must also support IP forwarding.
                 if __node.isBgpSpeakerOnly(): continue
                 for __interface in __node.getInterfaces():
                     if __interface.getNet() == self:

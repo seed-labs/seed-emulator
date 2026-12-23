@@ -138,7 +138,7 @@ def build_exabgp_slice(base: Base, ebgp: Ebgp) -> None:
     as180 = base.createAutonomousSystem(180)
     speaker = as180.createRouter("exabgp", routingBackend="exabgp")
     speaker.joinNetwork("ix104", address="10.104.0.180")
-    speaker.addAnnouncement(EXABGP_PREFIX)
+    speaker.addStaticAnnouncement(EXABGP_PREFIX)
     ebgp.addPrivatePeeringByRouters(104, 4, "router0", 180, "exabgp", PeerRelationship.Provider)
 
 

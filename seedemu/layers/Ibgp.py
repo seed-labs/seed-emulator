@@ -1,9 +1,11 @@
 from __future__ import annotations
+from collections import deque
 from seedemu.core.enums import NetworkType, NodeRole
 from .Base import Base
-from seedemu.core import ScopedRegistry, Node, Graphable, Emulator, Layer
+from seedemu.core import ScopedRegistry, Node, Router, Graphable, Emulator, Layer
 from typing import Dict, List, Optional, Set, Tuple
 from ._bgp_metadata import (
+    BGP_KIND_IBGP,
     DEFAULT_BGP_HOLD_TIME,
     DEFAULT_BGP_KEEPALIVE_TIME,
     install_router_bgp_session,
@@ -26,11 +28,13 @@ class Ibgp(Layer, Graphable):
     @brief The Ibgp (iBGP) layer.
 
     This layer automatically sets up full-mesh iBGP or Route Reflector based
-    iBGP sessions between routers within each AS.
+    iBGP sessions between routers within each AS. BGP-only speakers use
+    explicit sessions configured with addBgpSpeakerPeering().
     """
     __masked: Set[int]
     __hold_time: int
     __keepalive_time: int
+    __bgp_speaker_peerings: Tuple[Tuple[Router, Router], ...] = ()
 
     def __init__(self):
         """!
@@ -68,6 +72,7 @@ class Ibgp(Layer, Graphable):
                 role = neigh.getRole()
                 if role != NodeRole.Router and role != NodeRole.BorderRouter and role != NodeRole.OpenVpnRouter: 
                     continue
+                # A speaker cannot forward traffic between two parts of the ordinary mesh.
                 if neigh.isBgpSpeakerOnly():
                     continue
                 
@@ -76,6 +81,90 @@ class Ibgp(Layer, Graphable):
 
     def getName(self) -> str:
         return 'Ibgp'
+
+    @staticmethod
+    def _validateBgpSpeakerPair(r1: Router, r2: Router) -> None:
+        if not isinstance(r1, Router) or not isinstance(r2, Router):
+            raise TypeError("addBgpSpeakerPeering expects two Router objects")
+        if r1 is r2:
+            raise ValueError("A BGP speaker cannot peer with itself")
+        if not r1.isBgpSpeakerOnly():
+            raise ValueError("The first router must use a BGP speaker-only backend")
+        if r1.getAsn() != r2.getAsn() or r2.getRole() == NodeRole.RouteServer:
+            raise ValueError("iBGP peers must be routers in the same AS")
+
+    def addBgpSpeakerPeering(self, r1: Router, r2: Router) -> Ibgp:
+        """Peer BGP-only speaker r1 with r2 in the same AS, independently of the automatic mesh.
+
+        Use shared LAN addresses when possible. For a remote router the AS
+        must provide internal routing to its loopback and back to the speaker LAN.
+        """
+        self._validateBgpSpeakerPair(r1, r2)
+        if (r1, r2) not in self.__bgp_speaker_peerings and (r2, r1) not in self.__bgp_speaker_peerings:
+            self.__bgp_speaker_peerings += ((r1, r2),)
+        return self
+
+    def getBgpSpeakerPeerings(self) -> List[Tuple[Router, Router]]:
+        """Return a copy of all declared speaker peerings, including disabled pairs."""
+        return list(self.__bgp_speaker_peerings)
+
+    def _getActiveBgpSpeakerPeerings(self, asn: int) -> List[Tuple[Router, Router]]:
+        """Select this AS's declared pairs for which both endpoints have iBGP enabled."""
+        return [(speaker, peer) for speaker, peer in self.__bgp_speaker_peerings
+                if speaker.getAsn() == asn and not self.__is_ibgp_disabled(speaker)
+                and not self.__is_ibgp_disabled(peer)]
+
+    @staticmethod
+    def _resolveBgpSpeakerEndpoints(speaker: Router, peer: Router):
+        """Find the first and last LAN hops along a shortest in-AS router path."""
+        queue = deque([(speaker, None, None)])
+        visited = {speaker}
+        while queue:
+            node, source, gateway = queue.popleft()
+            for iface in node.getInterfaces():
+                net = iface.getNet()
+                if net.getType() != NetworkType.Local:
+                    continue
+                for other in net.getRouters():
+                    if other in visited or other.getAsn() != speaker.getAsn():
+                        continue
+                    remote = next(i for i in other.getInterfaces() if i.getNet() is net)
+                    if other is peer:
+                        if node is speaker:
+                            return iface.getAddress(), remote.getAddress(), None, None
+                        # A second speaker also needs a host route back to the first one.
+                        if peer.isBgpSpeakerOnly():
+                            return source, remote.getAddress(), gateway, iface.getAddress()
+                        return source, peer.getLoopbackAddress(), gateway, None
+                    visited.add(other)
+                    # Only forwarding routers can serve as intermediate hops.
+                    if not other.isBgpSpeakerOnly():
+                        queue.append((other, source or iface.getAddress(), gateway or remote.getAddress()))
+        raise ValueError("AS{} has no internal path from {} to {}".format(
+            speaker.getAsn(), speaker.getName(), peer.getName()))
+
+    def _configureBgpSpeakerPair(self, speaker: Router, peer: Router, igp_table: str):
+        src, dst, via, reverse_via = self._resolveBgpSpeakerEndpoints(speaker, peer)
+        for local, remote, address, neighbor, gateway in (
+            (speaker, peer, src, dst, via), (peer, speaker, dst, src, reverse_via)
+        ):
+            reflector = local.isRouteReflector()
+            install_router_bgp_session(local, {
+                "name": "ibgp_{}".format(remote.getName()),
+                "kind": BGP_KIND_IBGP,
+                "local_asn": local.getAsn(),
+                "peer_asn": remote.getAsn(),
+                "local_address": str(address),
+                "peer_address": str(neighbor),
+                "peer_gateway": str(gateway) if gateway else None,
+                "direct": via is None,
+                "igp_table": igp_table,
+                "passive": local is peer,
+                "route_reflector_client": reflector,
+                "route_reflector_cluster_id": local.getBgpClusterId() if reflector else None,
+                "hold_time": self.__hold_time,
+                "keepalive_time": self.__keepalive_time,
+            })
 
     def setTimers(
         self,
@@ -137,6 +226,9 @@ class Ibgp(Layer, Graphable):
 
     def __get_igp_table(self, emulator: Emulator, asn: int) -> str:
         reg = emulator.getRegistry()
+        # Without OSPF, BIRD has no t_ospf table. Resolve recursive next hops through master4.
+        if not reg.has('seedemu', 'layer', 'Ospf') or asn in reg.get('seedemu', 'layer', 'Ospf').getMaskedAsns():
+            return "master4"
         if reg.has('seedemu', 'layer', 'Mpls'):
             mpls = reg.get('seedemu', 'layer', 'Mpls')
             if hasattr(mpls, "getEnabled") and asn in mpls.getEnabled():
@@ -166,6 +258,13 @@ class Ibgp(Layer, Graphable):
                 if name in active_names
             }
             igp_table = self.__get_igp_table(emulator, asn)
+
+            for speaker, peer in self._getActiveBgpSpeakerPeerings(asn):
+                self._validateBgpSpeakerPair(speaker, peer)
+                for endpoint in (speaker, peer):
+                    if routers_map.get(endpoint.getName()) is not endpoint:
+                        raise ValueError("Unregistered iBGP endpoint AS{}/{}".format(asn, endpoint.getName()))
+                self._configureBgpSpeakerPair(speaker, peer, igp_table)
 
             if mode == IBGP_MODE_ROUTE_REFLECTOR:
                 clusters = asobj._aggregateBgpClusters()
@@ -367,6 +466,11 @@ class Ibgp(Layer, Graphable):
             routers_map: Dict[str, Node] = {router.getName(): router for router in rtrs}
             disabled = {name for name, router in routers_map.items() if self.__is_ibgp_disabled(router)}
             active_names = asobj.getIbgpParticipants() - disabled
+
+            # Draw the same enabled speaker peerings that configure() installs.
+            for speaker, peer in self._getActiveBgpSpeakerPeerings(asn):
+                ibgpgraph.addEdge('Router: {}'.format(speaker.getName()),
+                                  'Router: {}'.format(peer.getName()), style='solid')
 
             if mode == IBGP_MODE_ROUTE_REFLECTOR:
                 clusters = asobj._aggregateBgpClusters()

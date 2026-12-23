@@ -190,6 +190,7 @@ class Ospf(Layer):
             for candidate in net.getAssociations():
                 role = candidate.getRole()
                 if role in {NodeRole.Router, NodeRole.BorderRouter, NodeRole.OpenVpnRouter}:
+                    # A BGP-only speaker cannot form an OSPF adjacency on this network.
                     if candidate.isBgpSpeakerOnly():
                         continue
                     router_count += 1
@@ -227,6 +228,7 @@ class Ospf(Layer):
         for ((scope, type, name), obj) in reg.getAll().items():
             if type != 'rnode': continue
             router: Node = obj
+            # BGP-only speakers have no OSPF process to configure.
             if router.isBgpSpeakerOnly(): continue
             if router.getAsn() in self.__masked_asn: continue
 

@@ -24,5 +24,8 @@ class DefaultIbgpMerger(Merger):
         new_ibgp = Ibgp()
         for asn in (objectA.getMaskedAsns() | objectB.getMaskedAsns()):
             new_ibgp.maskAsn(asn)
+        # Explicit speaker peerings cannot be rediscovered by the automatic iBGP mesh.
+        for speaker, peer in objectA.getBgpSpeakerPeerings() + objectB.getBgpSpeakerPeerings():
+            new_ibgp.addBgpSpeakerPeering(speaker, peer)
 
         return new_ibgp

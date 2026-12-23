@@ -184,6 +184,7 @@ class Mpls(Layer, Graphable):
 
         for obj in scope.getByType('rnode'):
             node: Node = obj
+            # Both core and edge routers need MPLS and LDP support.
             if node.isBgpSpeakerOnly(): continue
 
             is_edge = False
@@ -208,6 +209,7 @@ class Mpls(Layer, Graphable):
                 continue
             if scope.has('rnode', nodename) and nodename not in names:
                 node = scope.get('rnode', nodename)
+                # A manually selected edge router must still support MPLS forwarding.
                 if node.isBgpSpeakerOnly(): continue
                 enodes.append(node)
                 names.add(nodename)

@@ -97,12 +97,13 @@ class ExternalConnectivityProvider():
         # routers which request external access for some reason
         req_rnodes = [n for n in req_nodes if n.getRole() in router_roles]
         for node in req_rnodes:
+            # An explicit request would promote this speaker to a gateway that cannot forward traffic.
             if node.isBgpSpeakerOnly():
                 raise ValueError("AS{}/{} cannot provide a real-world gateway with ExaBGP".format(
                     node.getAsn(), node.getName()))
         if len(req_rnodes) > 0: rwr_candidates = req_rnodes
         else:
-            # pick one of the routers associated to this net
+            # Automatic gateway selection requires a router that can forward traffic off this LAN.
             rwr_candidates = [n for n in net.getAssociations()
                               if n.getRole() in router_roles and not n.isBgpSpeakerOnly()]
         if req_nodes and not rwr_candidates:

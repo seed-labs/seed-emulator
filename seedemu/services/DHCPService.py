@@ -94,6 +94,7 @@ class DHCPServer(Server):
 
         cur_scope = ScopedRegistry(scope, reg)
         for router in cur_scope.getByType('rnode'):
+            # DHCP clients need a default gateway that can forward their packets.
             if router.isBgpSpeakerOnly(): continue
             if rif != None: break
             for riface in router.getInterfaces():

@@ -22,7 +22,7 @@ ebgp = emu.getLayer("Ebgp")
 as180 = base.createAutonomousSystem(180)
 speaker = as180.createRouter("exabgp", routingBackend="exabgp")
 speaker.joinNetwork("ix100", address="10.100.0.180")
-speaker.addAnnouncement("198.51.100.0/24")
+speaker.addStaticAnnouncement("198.51.100.0/24")
 ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider, aRouter="r100")
 ```
 

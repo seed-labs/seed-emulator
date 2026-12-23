@@ -9,7 +9,7 @@ from seedemu.core.enums import NetworkType
 
 
 BGP_SESSION_INTENTS_ATTR = "__bgp_session_intents"
-BGP_ANNOUNCEMENT_INTENTS_ATTR = "__bgp_announcement_intents"
+BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR = "__bgp_static_announcement_intents"
 BGP_CONNECTED_EXPORT_ATTR = "__bgp_connected_export"
 BGP_CONNECTED_EXPORT_RENDERED_ATTR = "__bgp_connected_export_rendered"
 BGP_BOOTSTRAPPED_ATTR = "__bgp_bootstrapped"
@@ -54,7 +54,8 @@ BIRD_COMMUNITY_NAMES = {
     BGP_COMMUNITY_PROVIDER: "PROVIDER_COMM",
 }
 
-FRR_COMMUNITY_VALUES = {
+# FRR and ExaBGP both use ASN:value:value. BIRD defines equivalent tuples below.
+LARGE_COMMUNITY_VALUES = {
     BGP_COMMUNITY_LOCAL: "0:0",
     BGP_COMMUNITY_CUSTOMER: "1:0",
     BGP_COMMUNITY_PEER: "2:0",
@@ -93,6 +94,7 @@ BIRD_ROUTER_PEER_TEMPLATE = """\
 """
 
 BIRD_IBGP_PEER_TEMPLATE = """\
+{direct}\
 {passive}\
     hold time {holdTime};
     keepalive time {keepaliveTime};
@@ -100,7 +102,7 @@ BIRD_IBGP_PEER_TEMPLATE = """\
         table t_bgp;
         import all;
         export all;
-        igp table {igpTable};
+        {gateway};
 {nextHopSelf}\
     }};
     local {localAddress} as {localAsn};
@@ -189,11 +191,11 @@ def render_bird_community(community: str) -> str:
     return BIRD_COMMUNITY_NAMES[normalized]
 
 
-def render_frr_community(local_asn: int, community: str) -> str:
+def renderLargeCommunity(local_asn: int, community: str) -> str:
     normalized = _normalize_community(community)
     if normalized is None:
-        raise ValueError("FRR community rendering requires a community intent")
-    return "{}:{}".format(local_asn, FRR_COMMUNITY_VALUES[normalized])
+        raise ValueError("Large community rendering requires a community intent")
+    return "{}:{}".format(local_asn, LARGE_COMMUNITY_VALUES[normalized])
 
 
 def _safe_identifier(value: str) -> str:
@@ -283,6 +285,8 @@ def normalize_bgp_session(session: Dict[str, Any]) -> Dict[str, Any]:
         "local_address": local_address,
         "local_asn": local_asn,
         "peer_address": peer_address,
+        "peer_gateway": session.get("peer_gateway"),
+        "direct": bool(session.get("direct", False)),
         "peer_asn": peer_asn,
         "import_community": import_community,
         "local_pref": local_pref,
@@ -331,20 +335,20 @@ def get_bgp_sessions(node: Router) -> List[Dict[str, Any]]:
     return _assign_render_names(sessions)
 
 
-def record_bgp_announcement(node: Router, prefix: str) -> None:
-    """Record a normalized local prefix after Base has registered the router."""
-    prefixes = node.getAttribute(BGP_ANNOUNCEMENT_INTENTS_ATTR, [])
+def recordBgpStaticAnnouncement(node: Router, prefix: str) -> None:
+    """Record a normalized static prefix after Base has registered the router."""
+    prefixes = node.getAttribute(BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR, [])
     if prefix not in prefixes:
         prefixes.append(prefix)
 
 
-def get_bgp_announcements(node: Router) -> List[str]:
-    """Return a copy of the configured BGP origin intent in declaration order."""
-    return list(node.getAttribute(BGP_ANNOUNCEMENT_INTENTS_ATTR) or [])
+def getBgpStaticAnnouncements(node: Router) -> List[str]:
+    """Return a copy of the static BGP announcements in declaration order."""
+    return list(node.getAttribute(BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR) or [])
 
 
-def has_bgp_announcements(node: Router) -> bool:
-    return bool(node.getAttribute(BGP_ANNOUNCEMENT_INTENTS_ATTR))
+def hasBgpStaticAnnouncements(node: Router) -> bool:
+    return bool(node.getAttribute(BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR))
 
 
 def mark_bgp_connected_export(node: Router) -> None:
@@ -401,6 +405,7 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
             keepaliveTime=normalized["keepalive_time"],
         )
     if normalized["kind"] == BGP_KIND_IBGP:
+        # Shared-LAN peers use a direct session and next hop. Loopback peers need IGP lookup.
         return BIRD_IBGP_PEER_TEMPLATE.format(
             localAddress=normalized["local_address"],
             localAsn=normalized["local_asn"],
@@ -408,7 +413,8 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
             peerAsn=normalized["peer_asn"],
             holdTime=normalized["hold_time"],
             keepaliveTime=normalized["keepalive_time"],
-            igpTable=normalized["igp_table"],
+            direct="    direct;\n" if normalized["direct"] else "",
+            gateway="gateway direct" if normalized["direct"] else "igp table " + normalized["igp_table"],
             nextHopSelf="        next hop self;\n" if normalized["next_hop_self"] else "",
             passive="    passive yes;\n" if normalized["passive"] else "",
             routeReflector=(
@@ -433,6 +439,7 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
 
 def install_router_bgp_session(node: Router, session: Dict[str, Any]) -> Dict[str, Any]:
     normalized = record_bgp_session(node, session)
+    # A speaker originates only explicitly announced prefixes, even on connected networks.
     if not normalized["route_server_client"] and not node.isBgpSpeakerOnly():
         mark_bgp_connected_export(node)
     return normalized

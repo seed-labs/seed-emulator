@@ -3,7 +3,7 @@ from seedemu.core import (ScopedRegistry, Node, Interface, Network, Emulator,
                           promote_to_real_world_router)
 from seedemu.core.enums import NetworkType
 from typing import Dict, List, Set, Tuple
-from ipaddress import IPv4Network
+from ipaddress import IPv4Address, IPv4Network
 from ._bgp_metadata import (
     BGP_BACKEND_BIRD,
     BGP_BACKEND_EXABGP,
@@ -11,22 +11,22 @@ from ._bgp_metadata import (
     BGP_COMMUNITY_CUSTOMER,
     BGP_COMMUNITY_LOCAL,
     BGP_EXPORT_LOCAL_AND_CUSTOMER,
-    BGP_KIND_EBGP,
+    BGP_KIND_IBGP,
     BGP_LOCAL_PREF,
     CONNECTED_EXPORT_FILTER,
     DEFAULT_BGP_KEEPALIVE_TIME,
     ensure_bird_bgp_base,
-    get_bgp_announcements,
+    getBgpStaticAnnouncements,
     get_bgp_backend,
     get_bgp_sessions,
     get_mpls_ldp_intent,
     get_ospf_interface_intents,
     get_ospf_timers,
-    has_bgp_announcements,
+    hasBgpStaticAnnouncements,
     has_bgp_connected_export,
-    record_bgp_announcement,
+    recordBgpStaticAnnouncement,
     render_bird_protocol_body,
-    render_frr_community,
+    renderLargeCommunity,
 )
 
 RoutingFileTemplates: Dict[str, str] = {}
@@ -64,7 +64,7 @@ RoutingFileTemplates['rnode_bird_direct'] = """
 {interfaces}
 """
 
-RoutingFileTemplates["bird_announcements"] = """
+RoutingFileTemplates["bird_static_announcements"] = """
     ipv4 {{
         table t_bgp;
         import {local_filter};
@@ -231,6 +231,7 @@ neighbor {peer_address} {{
   local-as {local_asn};
   peer-as {peer_asn};
   hold-time {hold_time};
+{listener}\
   family {{
     ipv4 unicast;
   }}
@@ -244,6 +245,7 @@ EXABGP_START = """\
 #!/bin/sh
 set -e
 mkdir -p /var/log/exabgp
+{peer_routes}\
 exec env exabgp.daemon.drop=false exabgp.daemon.user=root exabgp.api.ack=false \\
     exabgp /etc/exabgp/exabgp.conf >/var/log/exabgp/exabgp.log 2>&1
 """
@@ -324,36 +326,41 @@ class Routing(Layer):
         router.addSoftware("exabgp")
         self._ensureRouterBaseSystem(router)
 
-    def _configure_bgp_announcements(self, router: Router):
+    def _configureBgpStaticAnnouncements(self, router: Router):
         """Translate topology declarations into backend-neutral BGP intent."""
-        for prefix in router.getAnnouncements():
-            record_bgp_announcement(router, prefix)
+        for prefix in router.getStaticAnnouncements():
+            recordBgpStaticAnnouncement(router, prefix)
 
-    def _configure_exabgp_router(self, router: Router):
+    def _configureExaBgpRouter(self, router: Router):
         label = "AS{}/{}".format(router.getAsn(), router.getName())
         if router.isRouteReflector() or router.getBgpClusterId() is not None:
             raise ValueError("ExaBGP on {} cannot participate in a route-reflector cluster".format(label))
         if router.hasExtension("RealWorldRouter"):
             raise ValueError("ExaBGP on {} cannot be a real-world gateway".format(label))
         router.setOption(OptionRegistry().sysctl_netipv4_ip_forward(False))
-        self._ensure_exabgp_start_commands(router)
+        self._ensureExaBgpStartCommands(router)
 
-    def _ensure_exabgp_start_commands(self, router: Router):
+    def _ensureExaBgpStartCommands(self, router: Router):
         commands = [cmd for cmd, _ in router.getStartCommands()]
         if "chmod +x /exabgp_start" not in commands:
             router.appendStartCommand("chmod +x /exabgp_start")
         if "/exabgp_start" not in commands:
             router.appendStartCommand("/exabgp_start", True)
 
-    def _render_exabgp_announcements(self, router: Router) -> str:
-        routes = "".join("    route {} next-hop self;\n".format(prefix)
-                         for prefix in get_bgp_announcements(router))
+    def _renderExaBgpStaticAnnouncements(self, router: Router, kind: str) -> str:
+        attributes = ""
+        if kind == BGP_KIND_IBGP:
+            # Internal static origins use the same local export policy as BIRD and FRR.
+            attributes = " large-community [ {} ] local-preference {}".format(
+                renderLargeCommunity(router.getAsn(), BGP_COMMUNITY_LOCAL), BGP_LOCAL_PREF)
+        routes = "".join("    route {} next-hop self{};\n".format(prefix, attributes)
+                         for prefix in getBgpStaticAnnouncements(router))
         return "  static {\n" + routes + "  }\n" if routes else ""
 
-    def _render_exabgp_neighbor(self, router: Router, session: Dict, static_block: str) -> str:
+    def _renderExaBgpNeighbor(self, router: Router, session: Dict, static_block: str) -> str:
         label = "AS{}/{}".format(router.getAsn(), router.getName())
-        if session["kind"] != BGP_KIND_EBGP or session["route_server_client"]:
-            raise ValueError("ExaBGP on {} only supports eBGP speaker sessions".format(label))
+        if session["route_server_client"] or session["route_reflector_client"]:
+            raise ValueError("ExaBGP on {} cannot serve as a route server or reflector".format(label))
         hold = session["hold_time"]
         if not 3 <= hold <= 65535:
             raise ValueError("ExaBGP on {} requires a hold time of 3 to 65535 seconds".format(label))
@@ -362,23 +369,30 @@ class Routing(Layer):
                       "Cannot set keepalive independently to {} seconds.".format(
                           label, session["keepalive_time"]))
         return EXABGP_NEIGHBOR.format(
-            router_id=router.getLoopbackAddress(), static_block=static_block, **session
+            router_id=router.getLoopbackAddress(), static_block=static_block,
+            listener="  passive;\n  listen 179;\n" if session["passive"] else "", **session
         )
 
-    def _render_exabgp_bgp(self, router: Router) -> str:
+    def _renderExaBgpConfig(self, router: Router) -> str:
         sessions = get_bgp_sessions(router)
         if not sessions:
-            raise ValueError("ExaBGP on AS{}/{} requires at least one eBGP neighbor".format(
+            raise ValueError("ExaBGP on AS{}/{} requires at least one eBGP or iBGP neighbor".format(
                 router.getAsn(), router.getName()))
-        static_block = self._render_exabgp_announcements(router)
-        neighbors = (self._render_exabgp_neighbor(router, session, static_block) for session in sessions)
+        blocks = {kind: self._renderExaBgpStaticAnnouncements(router, kind)
+                  for kind in {session["kind"] for session in sessions}}
+        neighbors = (self._renderExaBgpNeighbor(router, session, blocks[session["kind"]])
+                     for session in sessions)
         return EXABGP_CONFIG.format(neighbors="\n".join(neighbors))
 
-    def _render_exabgp_control_plane(self, router: Router):
-        router.setFile("/etc/exabgp/exabgp.conf", self._render_exabgp_bgp(router))
-        router.setFile("/exabgp_start", EXABGP_START)
+    def _renderExaBgpControlPlane(self, router: Router):
+        router.setFile("/etc/exabgp/exabgp.conf", self._renderExaBgpConfig(router))
+        # A speaker has no IGP. Route only the remote session endpoint through its first hop.
+        routes = "".join("ip route replace {}/32 via {}\n".format(
+            IPv4Address(session["peer_address"]), IPv4Address(session["peer_gateway"]))
+            for session in get_bgp_sessions(router) if session["peer_gateway"])
+        router.setFile("/exabgp_start", EXABGP_START.format(peer_routes=routes))
         router.setFile("/etc/exabgp/manual-control.sh", EXABGP_MANUAL_CONTROL)
-        self._ensure_exabgp_start_commands(router)
+        self._ensureExaBgpStartCommands(router)
 
     def _configure_rs(self, rs_node: Node):
         backend = get_bgp_backend(rs_node)
@@ -464,22 +478,22 @@ class Routing(Layer):
             ))
             rnode.addTablePipe('t_ospf')
 
-    def _render_bird_announcements(self, router: Router):
+    def _renderBirdStaticAnnouncements(self, router: Router):
         # Keep BIRD's default static preference separate from BGP LOCAL_PREF.
         routes = "\n".join("    route {} blackhole;".format(prefix)
-                           for prefix in get_bgp_announcements(router))
+                           for prefix in getBgpStaticAnnouncements(router))
         if routes:
-            router.addProtocol("static", "seed_announcements", RoutingFileTemplates["bird_announcements"].format(
+            router.addProtocol("static", "seed_static_announcements", RoutingFileTemplates["bird_static_announcements"].format(
                 local_filter=CONNECTED_EXPORT_FILTER, routes=routes,
             ))
 
     def _render_bird_control_plane(self, rnode: Router):
         sessions = get_bgp_sessions(rnode)
         self._render_bird_ospf(rnode)
-        if sessions or has_bgp_connected_export(rnode) or has_bgp_announcements(rnode):
+        if sessions or has_bgp_connected_export(rnode) or hasBgpStaticAnnouncements(rnode):
             include_tables = not sessions or any(not session["route_server_client"] for session in sessions)
             ensure_bird_bgp_base(rnode, include_tables=include_tables)
-            self._render_bird_announcements(rnode)
+            self._renderBirdStaticAnnouncements(rnode)
         for session in sessions:
             rnode.addProtocol('bgp', session["render_name"], render_bird_protocol_body(session))
 
@@ -502,7 +516,7 @@ class Routing(Layer):
             body.append(FrrFileTemplates["connected_prefix_list"].format(seq=index * 10, prefix=prefix))
         if prefixes:
             body.append(FrrFileTemplates["route_map_connected"].format(
-                local_comm=render_frr_community(router.getAsn(), BGP_COMMUNITY_LOCAL),
+                local_comm=renderLargeCommunity(router.getAsn(), BGP_COMMUNITY_LOCAL),
                 local_pref=BGP_LOCAL_PREF,
             ))
         return "".join(body), bool(prefixes)
@@ -520,7 +534,7 @@ class Routing(Layer):
                 body.append(
                     FrrFileTemplates["import_route_map"].format(
                         name=import_name,
-                        community=render_frr_community(local_asn, import_community),
+                        community=renderLargeCommunity(local_asn, import_community),
                         local_pref=int(local_pref),
                     )
                 )
@@ -533,9 +547,9 @@ class Routing(Layer):
             map_names[session_id] = {"import": import_name, "export": export_name}
         return "".join(body), map_names
 
-    def _render_frr_announcements(self, router: Router) -> Tuple[str, List[str]]:
+    def _renderFrrStaticAnnouncements(self, router: Router) -> Tuple[str, List[str]]:
         """Return exact fallback routes and IPv4 network statements for bgpd."""
-        prefixes = get_bgp_announcements(router)
+        prefixes = getBgpStaticAnnouncements(router)
         if not prefixes:
             return "", []
         # Satisfy network import-check even without a matching interface. A
@@ -544,7 +558,7 @@ class Routing(Layer):
         routes = "".join("ip route {} Null0 254\n".format(prefix) for prefix in prefixes)
         route_map = FrrFileTemplates["import_route_map"].format(
             name=policy,
-            community=render_frr_community(router.getAsn(), BGP_COMMUNITY_LOCAL),
+            community=renderLargeCommunity(router.getAsn(), BGP_COMMUNITY_LOCAL),
             local_pref=BGP_LOCAL_PREF,
         )
         networks = ["  network {} route-map {}".format(prefix, policy) for prefix in prefixes]
@@ -552,14 +566,14 @@ class Routing(Layer):
 
     def _render_frr_bgp(self, router: Router) -> str:
         sessions = get_bgp_sessions(router)
-        if not sessions and not has_bgp_connected_export(router) and not has_bgp_announcements(router):
+        if not sessions and not has_bgp_connected_export(router) and not hasBgpStaticAnnouncements(router):
             return ""
 
         body: List[str] = []
         body.append(
             FrrFileTemplates["community_lists"].format(
-                local_comm=render_frr_community(router.getAsn(), BGP_COMMUNITY_LOCAL),
-                customer_comm=render_frr_community(router.getAsn(), BGP_COMMUNITY_CUSTOMER),
+                local_comm=renderLargeCommunity(router.getAsn(), BGP_COMMUNITY_LOCAL),
+                customer_comm=renderLargeCommunity(router.getAsn(), BGP_COMMUNITY_CUSTOMER),
             )
         )
         if has_bgp_connected_export(router):
@@ -567,7 +581,7 @@ class Routing(Layer):
         else:
             connected_body, has_connected = "", False
         body.append(connected_body)
-        announcement_body, networks = self._render_frr_announcements(router)
+        announcement_body, networks = self._renderFrrStaticAnnouncements(router)
         body.append(announcement_body)
         route_maps, map_names = self._render_frr_route_maps(router.getAsn(), sessions)
         body.append(route_maps)
@@ -775,13 +789,13 @@ class Routing(Layer):
                 r_ifaces = rnode.getInterfaces()
                 assert len(r_ifaces) > 0, "router node {}/{} has no interfaces".format(rnode.getAsn(), rnode.getName())
 
-                self._configure_bgp_announcements(rnode)
+                self._configureBgpStaticAnnouncements(rnode)
                 if backend == BGP_BACKEND_BIRD:
                     self._configure_bird_router(rnode)
                 elif backend == BGP_BACKEND_FRR:
                     self._configure_frr_router(rnode)
                 elif backend == BGP_BACKEND_EXABGP:
-                    self._configure_exabgp_router(rnode)
+                    self._configureExaBgpRouter(rnode)
 
     def render(self, emulator: Emulator):
         reg = emulator.getRegistry()
@@ -833,7 +847,7 @@ class Routing(Layer):
                 elif backend == BGP_BACKEND_FRR:
                     self._render_frr_control_plane(rnode)
                 elif backend == BGP_BACKEND_EXABGP:
-                    self._render_exabgp_control_plane(rnode)
+                    self._renderExaBgpControlPlane(rnode)
 
                 if rnode.hasExtension('RealWorldRouter'): # could also be ScionRouter which needs RealWorldAccess
 
@@ -862,6 +876,7 @@ class Routing(Layer):
 
 
                 for router in candidates:
+                    # Hosts need a default gateway that can forward their packets.
                     if router.isBgpSpeakerOnly(): continue
                     if rif != None: break
                     for riface in router.getInterfaces():

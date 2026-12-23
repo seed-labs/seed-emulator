@@ -336,6 +336,7 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         raise AssertionError("AS{} cannot allocate a default BGP cluster ID".format(self.__asn))
 
     def __getIbgpParticipantRouters(self) -> List[Router]:
+        # BGP-only speakers use explicit iBGP sessions outside the automatic mesh and RR selection.
         routers = [r for r in self.__routers.values() if not r.isBgpSpeakerOnly()]
         if self.__bgp_scope == BGP_SCOPE_ALL_ROUTERS or (self.__routers and not routers):
             return routers
@@ -800,7 +801,7 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
         @brief Create a router node.
 
         @param name name of the new node.
-        @param routingBackend bird (default), frr, or exabgp for eBGP speakers.
+        @param routingBackend bird (default), frr, or exabgp for BGP speakers.
         @returns Router.
         """
         assert name not in self.__routers, 'Router with name {} already exists.'.format(name)

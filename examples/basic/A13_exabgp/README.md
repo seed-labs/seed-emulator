@@ -12,7 +12,7 @@ Once AS2 and IX100 exist, add the speaker and its upstream.
 as180 = base.createAutonomousSystem(180)
 speaker = as180.createRouter("exabgp", routingBackend="exabgp")
 speaker.joinNetwork("ix100", address="10.100.0.180")
-speaker.addAnnouncement("198.51.100.0/24")
+speaker.addStaticAnnouncement("198.51.100.0/24")
 ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider)
 ```
 
@@ -23,10 +23,11 @@ provider and AS180 is the customer. For a specific router on the IX, pass
 AS180 has a single router. Its ExaBGP speaker can peer with providers,
 peers or customers and only originates its own routes.
 
-The speaker needs at least one eBGP neighbor. It sends each declared IPv4
-prefix to all neighbors. Omit `addAnnouncement()` for manual updates only.
-The speaker does not export connected networks, participate in OSPF or
-iBGP, or forward packets.
+This example uses eBGP. A speaker needs at least one eBGP or
+[explicit iBGP neighbor](../../../docs/designs/control-plane-extension-design.md#exabgp-speaker-capabilities).
+It sends each declared IPv4 prefix to all neighbors. Omit
+`addStaticAnnouncement()` for manual updates only. The speaker does not
+automatically export connected networks, run OSPF or forward packets.
 
 ## Manual BGP Updates
 
