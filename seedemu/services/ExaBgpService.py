@@ -88,6 +88,14 @@ class ExaBgpServer(Server):
         node.addSoftware("exabgp")
         node.setFile("/etc/exabgp/exabgp.conf", EXABGP_CONFIG.format(neighbors=neighbors))
         node.setFile("/etc/exabgp/manual-control.sh", EXABGP_MANUAL_CONTROL)
+        if any(session["kind"] == BGP_KIND_IBGP for session in sessions):
+            # Set host mode first since changing ip_forward can reset accept_redirects.
+            node.appendStartCommand("sysctl -qw net.ipv4.ip_forward=0")
+            # A gateway still starting up can redirect iBGP loopback traffic to the Docker bridge.
+            node.appendStartCommand(
+                "for flag in /proc/sys/net/ipv4/conf/*/accept_redirects; do "
+                'echo 0 > "$flag"; done'
+            )
         node.appendStartCommand("mkdir -p /var/log/exabgp")
         node.appendStartCommand(
             "env exabgp.daemon.drop=false exabgp.daemon.user=root exabgp.api.ack=false "
