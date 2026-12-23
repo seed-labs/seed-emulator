@@ -11,7 +11,7 @@ AS180 announces 198.51.100.0/24.
 
 The purpose is to show how the `ExaBgpService` from
 `examples/basic/A13_exabgp` can be attached to a larger Internet emulator. AS2
-continues to use the normal mini-Internet routing stack; ExaBGP is an external
+continues to use the normal mini-Internet routing stack. ExaBGP is an external
 BGP speaker that injects selected routes into AS2.
 
 ## Implementation
@@ -25,22 +25,23 @@ emu = mini_internet.build_emulator(hosts_per_as=hosts_per_as)
 It then adds AS180 on IX100 and installs the ExaBGP service:
 
 ```python
+ebgp = emu.getLayer("Ebgp")
 as180 = base.createAutonomousSystem(180)
-as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
+host = as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
+host.enableBgpSpeaker()
 
-exabgp_speaker = exabgp.install("as180_exabgp").setLocalAsn(180)
-# Prefer IX-based peering: the service resolves AS2's IX100 border router automatically.
-exabgp_speaker.addPeer(ix=100, peer_asn=2, router_relationship="customer")
-# Use router-based peering when multiple AS2 routers share IX100 and one must be selected explicitly.
-# exabgp_speaker.addPeerByRouter("r100", router_asn=2, router_relationship="customer")
-exabgp_speaker.addAnnouncement("198.51.100.0/24")
+exabgp = ExaBgpService()
+exabgp.install("as180_exabgp").addAnnouncement("198.51.100.0/24")
+emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="^exabgp$")))
+ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider, aRouter="r100", bRouter="exabgp")
+emu.addLayer(exabgp)
 ```
 
-The active `addPeer()` call is the preferred form for the mini Internet because
-it describes the BGP relationship at the IX level: AS180 peers with AS2 at
-IX100. The service resolves the router automatically; in this topology, that
-router is `AS2/r100`. The commented `addPeerByRouter()` form is the escape hatch
-for topologies where the target AS has multiple routers on the same IX.
+AS2 provides transit to AS180. The binding matches the physical host by ASN
+and name. For each AS, Ebgp selects the first router attached to the IX.
+If no router is attached, it selects the first BGP-enabled host on that IX.
+Use `aRouter` or `bRouter` to select another node by its physical name.
+Keep node names unique within each AS.
 
 ## Manual BGP Updates
 

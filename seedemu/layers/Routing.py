@@ -8,13 +8,19 @@ from ._bgp_metadata import (
     BGP_EXPORT_LOCAL_AND_CUSTOMER,
     BGP_BACKEND_BIRD,
     BGP_BACKEND_FRR,
+    BGP_COMMUNITY_LOCAL,
+    BGP_LOCAL_PREF,
+    CONNECTED_EXPORT_FILTER,
     get_bgp_backend,
     get_bgp_sessions,
+    getBgpStaticAnnouncements,
     get_mpls_ldp_intent,
     get_ospf_interface_intents,
     get_ospf_timers,
     has_bgp_connected_export,
+    hasBgpStaticAnnouncements,
     ensure_bird_bgp_base,
+    recordBgpStaticAnnouncement,
     render_frr_community,
     render_bird_protocol_body,
 )
@@ -52,6 +58,14 @@ RoutingFileTemplates['rnode_bird_direct'] = """
         import all;
     }};
 {interfaces}
+"""
+
+RoutingFileTemplates["bird_static_announcements"] = """
+    ipv4 {{
+        table t_bgp;
+        import {local_filter};
+    }};
+{routes}
 """
 
 RoutingFileTemplates['bird_ospf_body'] = """
@@ -119,7 +133,7 @@ FrrFileTemplates["route_map_connected"] = """\
 route-map RM_CONNECTED_TO_BGP permit 10
  match ip address prefix-list PL_CONNECTED4_TO_BGP
  set large-community {local_comm} additive
- set local-preference 40
+ set local-preference {local_pref}
 !
 """
 
@@ -285,6 +299,11 @@ class Routing(Layer):
             self._log("Bootstrapping frr.conf for RS {}...".format(rs_node.getName()))
             self._configure_frr_router(rs_node)
 
+    def _configureBgpStaticAnnouncements(self, router: Router):
+        """Turn model declarations into intent after Base has registered the router."""
+        for prefix in router.getStaticAnnouncements():
+            recordBgpStaticAnnouncement(router, prefix)
+
     def _configure_bird_router(self, rnode: Router):
         ifaces = ''
         has_localnet = False
@@ -348,12 +367,23 @@ class Routing(Layer):
             ))
             rnode.addTablePipe('t_ospf')
 
+    def _renderBirdStaticAnnouncements(self, router: Router):
+        # Keep BIRD's default static preference separate from BGP LOCAL_PREF.
+        routes = "\n".join("    route {} blackhole;".format(prefix)
+                           for prefix in getBgpStaticAnnouncements(router))
+        if routes:
+            router.addProtocol("static", "seed_static_announcements",
+                               RoutingFileTemplates["bird_static_announcements"].format(
+                                   local_filter=CONNECTED_EXPORT_FILTER, routes=routes,
+                               ))
+
     def _render_bird_control_plane(self, rnode: Router):
         sessions = get_bgp_sessions(rnode)
         self._render_bird_ospf(rnode)
-        if sessions or has_bgp_connected_export(rnode):
+        if sessions or has_bgp_connected_export(rnode) or hasBgpStaticAnnouncements(rnode):
             include_tables = not sessions or any(not session["route_server_client"] for session in sessions)
             ensure_bird_bgp_base(rnode, include_tables=include_tables)
+            self._renderBirdStaticAnnouncements(rnode)
         for session in sessions:
             rnode.addProtocol('bgp', session["render_name"], render_bird_protocol_body(session))
 
@@ -375,7 +405,10 @@ class Routing(Layer):
         for index, prefix in enumerate(prefixes, start=1):
             body.append(FrrFileTemplates["connected_prefix_list"].format(seq=index * 10, prefix=prefix))
         if prefixes:
-            body.append(FrrFileTemplates["route_map_connected"].format(local_comm="{}:0:0".format(router.getAsn())))
+            body.append(FrrFileTemplates["route_map_connected"].format(
+                local_comm=render_frr_community(router.getAsn(), BGP_COMMUNITY_LOCAL),
+                local_pref=BGP_LOCAL_PREF,
+            ))
         return "".join(body), bool(prefixes)
 
     def _render_frr_route_maps(self, local_asn: int, sessions: List[Dict]) -> Tuple[str, Dict[str, Dict[str, str]]]:
@@ -404,9 +437,25 @@ class Routing(Layer):
             map_names[session_id] = {"import": import_name, "export": export_name}
         return "".join(body), map_names
 
+    def _renderFrrStaticAnnouncements(self, router: Router) -> Tuple[str, List[str]]:
+        """Supply exact RIB routes and per-prefix BGP network statements."""
+        prefixes = getBgpStaticAnnouncements(router)
+        if not prefixes:
+            return "", []
+        # Floating discard routes satisfy import-check without changing its global setting.
+        routes = "".join("ip route {} Null0 254\n".format(prefix) for prefix in prefixes)
+        policy = "RM_ANNOUNCE_TO_BGP"
+        route_map = FrrFileTemplates["import_route_map"].format(
+            name=policy,
+            community=render_frr_community(router.getAsn(), BGP_COMMUNITY_LOCAL),
+            local_pref=BGP_LOCAL_PREF,
+        )
+        networks = ["  network {} route-map {}".format(prefix, policy) for prefix in prefixes]
+        return routes + route_map, networks
+
     def _render_frr_bgp(self, router: Router) -> str:
         sessions = get_bgp_sessions(router)
-        if not sessions and not has_bgp_connected_export(router):
+        if not sessions and not has_bgp_connected_export(router) and not hasBgpStaticAnnouncements(router):
             return ""
 
         body: List[str] = []
@@ -421,6 +470,8 @@ class Routing(Layer):
         else:
             connected_body, has_connected = "", False
         body.append(connected_body)
+        announcement_body, networks = self._renderFrrStaticAnnouncements(router)
+        body.append(announcement_body)
         route_maps, map_names = self._render_frr_route_maps(router.getAsn(), sessions)
         body.append(route_maps)
 
@@ -460,6 +511,7 @@ class Routing(Layer):
         bgp.append(" address-family ipv4 unicast")
         if has_connected:
             bgp.append("  redistribute connected route-map RM_CONNECTED_TO_BGP")
+        bgp.extend(networks)
         for session in sessions:
             session_id = str(session.get("render_name") or session.get("name") or "session")
             maps = map_names.get(session_id, {})
@@ -624,6 +676,7 @@ class Routing(Layer):
                 r_ifaces = rnode.getInterfaces()
                 assert len(r_ifaces) > 0, "router node {}/{} has no interfaces".format(rnode.getAsn(), rnode.getName())
 
+                self._configureBgpStaticAnnouncements(rnode)
                 if backend == BGP_BACKEND_BIRD:
                     self._configure_bird_router(rnode)
                 else:
@@ -692,6 +745,9 @@ class Routing(Layer):
 
             if type in ['hnode', 'csnode']:
                 hnode: Node = obj
+                # Bindings and service registrations are complete only after all layers configure.
+                if hnode.isBgpSpeaker and "ExaBgpService" not in hnode.getAttribute("services", {}):
+                    raise ValueError("BGP speaker AS{}/{} requires a bound ExaBgpService".format(scope, name))
                 hifaces: List[Interface] = hnode.getInterfaces()
                 assert len(hifaces) == 1, 'Host {} in as{} has != 1 interfaces'.format(name, scope)
                 hif = hifaces[0]

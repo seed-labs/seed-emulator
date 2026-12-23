@@ -25,4 +25,7 @@ class DefaultIbgpMerger(Merger):
         for asn in (objectA.getMaskedAsns() | objectB.getMaskedAsns()):
             new_ibgp.maskAsn(asn)
 
+        for host, router in objectA.getPrivatePeerings() + objectB.getPrivatePeerings():
+            new_ibgp.addPrivatePeering(host, router)
+
         return new_ibgp

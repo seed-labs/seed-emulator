@@ -8,6 +8,7 @@ from .DefaultMplsMerger import DefaultMplsMerger
 from .DefaultDnssecMerger import DefaultDnssecMerger
 from .DefaultCymruIpOriginServiceMerger import DefaultCymruIpOriginServiceMerger
 from .DefaultWebServiceMerger import DefaultWebServiceMerger
+from .DefaultExaBgpServiceMerger import DefaultExaBgpServiceMerger
 from .DefaultDomainNameCachingServiceMerger import DefaultDomainNameCachingServiceMerger
 from .DefaultReverseDomainNameServiceMerger import DefaultReverseDomainNameServiceMerger
 from .DefaultDomainNameServiceMerger import DefaultDomainNameServiceMerger
@@ -19,5 +20,5 @@ DEFAULT_MERGERS = [
     DefaultDnssecMerger(), DefaultCymruIpOriginServiceMerger(),
     DefaultWebServiceMerger(), DefaultDomainNameCachingServiceMerger(),
     DefaultReverseDomainNameServiceMerger(), DefaultDomainNameServiceMerger(),
-    DefaultBgpLookingGlassServiceMerger()
+    DefaultBgpLookingGlassServiceMerger(), DefaultExaBgpServiceMerger()
 ]

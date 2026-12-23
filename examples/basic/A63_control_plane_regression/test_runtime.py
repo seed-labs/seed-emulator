@@ -50,6 +50,7 @@ def main() -> int:
     as158_router = test.require_service(158, "router0")
     as2_r1 = test.require_service(2, "r1")
     as2_r2 = test.require_service(2, "r2")
+    injector = test.require_service(2, "injector")
     as152_router = test.require_service(152, "router0")
     as153_router = test.require_service(153, "router0")
 
@@ -109,7 +110,11 @@ def main() -> int:
         test.exec_check("AS2 r1 does not carry FRR config", as2_r1, "test ! -e /etc/frr/frr.conf")
         test.exec_check("AS2 r1 renders OSPF intent", as2_r1, "grep -q 'protocol ospf ospf1' /etc/bird/bird.conf")
         test.exec_check("AS2 r1 iBGP to FRR r2 is established", as2_r1, "birdc show protocols | grep -q 'ibgp1.*Established'", retries=15)
+        test.exec_check("AS2 r1 iBGP to the local injector is established", as2_r1,
+                        "birdc show protocols ibgp_injector | grep -q 'Established'", retries=15)
         test.exec_check("AS2 r1 learns AS153 route", as2_r1, "birdc show route | grep -q '10.153.0.0/24'", retries=15)
+        test.exec_check("BIRD learns the FRR static prefix", as2_r1,
+                        "birdc show route 192.0.2.128/25 | grep -q '192.0.2.128/25'", retries=15)
 
     if as2_r2:
         require_backend(test, as2_r2, "frr")
@@ -117,6 +122,14 @@ def main() -> int:
         test.exec_check("AS2 r2 does not start BIRD", as2_r2, "! pgrep -x bird >/dev/null")
         test.exec_check("AS2 r2 renders FRR OSPF intent", as2_r2, "grep -q 'router ospf' /etc/frr/frr.conf")
         test.exec_check("AS2 r2 learns AS152 route through iBGP", as2_r2, "vtysh -c 'show ip bgp' | grep -q '10.152.0.0/24'", retries=15)
+        test.exec_check("FRR learns the BIRD static prefix", as2_r2,
+                        "vtysh -c 'show ip bgp 192.0.2.0/25' | grep -q '192.0.2.0/25'", retries=15)
+        test.exec_check("R2 receives an internal origin from the remote ExaBGP host", as2_r2,
+                        "vtysh -c 'show ip bgp 203.0.113.0/24' | grep -q '2:0:0'", retries=15)
+
+    if injector:
+        test.exec_check("AS2 injector has both configured neighbors", injector,
+                        "test $(grep -c '^neighbor ' /etc/exabgp/exabgp.conf) -eq 2")
 
     if as152_router:
         require_backend(test, as152_router, "frr")

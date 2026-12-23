@@ -1,12 +1,13 @@
 from __future__ import annotations
 from seedemu.core.enums import NetworkType, NodeRole
 from .Base import Base
-from seedemu.core import ScopedRegistry, Node, Graphable, Emulator, Layer
+from seedemu.core import ScopedRegistry, Node, Router, Graphable, Emulator, Layer
 from typing import Dict, List, Optional, Set, Tuple
 from ._bgp_metadata import (
+    BGP_KIND_IBGP,
     DEFAULT_BGP_HOLD_TIME,
     DEFAULT_BGP_KEEPALIVE_TIME,
-    install_router_bgp_session,
+    installBgpSession,
     normalize_bgp_timers,
 )
 
@@ -26,11 +27,13 @@ class Ibgp(Layer, Graphable):
     @brief The Ibgp (iBGP) layer.
 
     This layer automatically sets up full-mesh iBGP or Route Reflector based
-    iBGP sessions between routers within each AS.
+    iBGP sessions between routers within each AS. Host speakers participate
+    only in sessions declared with addPrivatePeering().
     """
     __masked: Set[int]
     __hold_time: int
     __keepalive_time: int
+    __private_peerings: Tuple[Tuple[Node, Router], ...] = ()
 
     def __init__(self):
         """!
@@ -74,6 +77,67 @@ class Ibgp(Layer, Graphable):
 
     def getName(self) -> str:
         return 'Ibgp'
+
+    def addPrivatePeering(self, a: Node, b: Node) -> Ibgp:
+        """Pair a BGP-enabled host and a router in the same AS, in either order.
+
+        The host uses its ordinary default gateway to reach the router's
+        loopback. The AS must provide a return path to the host network.
+        """
+        if not isinstance(a, Node) or not isinstance(b, Node):
+            raise TypeError("addPrivatePeering expects two physical nodes")
+        if a is b:
+            raise ValueError("A node cannot peer with itself")
+        if a.getAsn() != b.getAsn():
+            raise ValueError("iBGP peers must be in the same AS")
+        # Store host first so reversing the arguments cannot create a duplicate session.
+        host, router = (b, a) if isinstance(a, Router) else (a, b)
+        # Check nodes' role.
+        if (host.getRole() != NodeRole.Host or not host.isBgpSpeaker
+                or not isinstance(router, Router) or router.getRole() == NodeRole.RouteServer):
+            raise ValueError("Private iBGP peering requires a BGP-enabled host and a router")
+        if (host, router) not in self.__private_peerings:
+            self.__private_peerings += ((host, router),)
+        return self
+
+    def getPrivatePeerings(self) -> List[Tuple[Node, Router]]:
+        """Return a copy of the declared (host, router) pairs, including masked ones."""
+        return list(self.__private_peerings)
+
+    def _configurePrivatePeering(self, host: Node, router: Router, igpTable: str) -> None:
+        interfaces = host.getInterfaces()
+        if not interfaces or interfaces[0].getAddress() is None:
+            raise ValueError("iBGP host AS{}/{} needs a known IPv4 address".format(
+                host.getAsn(), host.getName()))
+        if router.getLoopbackAddress() is None:
+            raise ValueError("iBGP router AS{}/{} needs a loopback address".format(
+                router.getAsn(), router.getName()))
+        host_address = str(interfaces[0].getAddress())
+        router_address = str(router.getLoopbackAddress())
+
+        # Both ends share the AS number and timers, with local and peer addresses reversed.
+        common = {
+            "kind": BGP_KIND_IBGP,
+            "local_asn": host.getAsn(),
+            "peer_asn": host.getAsn(),
+            **self.getTimers(),
+        }
+        installBgpSession(host, {
+            **common,
+            "name": "ibgp_{}".format(router.getName()),
+            "local_address": host_address,
+            "peer_address": router_address,
+        })
+        installBgpSession(router, {
+            **common,
+            "name": "ibgp_{}".format(host.getName()),
+            "local_address": router_address,
+            "peer_address": host_address,
+            "passive": True,
+            "igp_table": igpTable,
+            "route_reflector_client": router.isRouteReflector(),
+            "route_reflector_cluster_id": router.getBgpClusterId() if router.isRouteReflector() else None,
+        })
 
     def setTimers(
         self,
@@ -135,6 +199,9 @@ class Ibgp(Layer, Graphable):
 
     def __get_igp_table(self, emulator: Emulator, asn: int) -> str:
         reg = emulator.getRegistry()
+        # BIRD creates no t_ospf table when OSPF is disabled for the entire AS.
+        if not reg.has('seedemu', 'layer', 'Ospf') or asn in emulator.getLayer('Ospf').getMaskedAsns():
+            return "master4"
         if reg.has('seedemu', 'layer', 'Mpls'):
             mpls = reg.get('seedemu', 'layer', 'Mpls')
             if hasattr(mpls, "getEnabled") and asn in mpls.getEnabled():
@@ -164,6 +231,11 @@ class Ibgp(Layer, Graphable):
                 if name in active_names
             }
             igp_table = self.__get_igp_table(emulator, asn)
+
+            # Host sessions are explicit in both full-mesh and reflector mode.
+            for host, router in self.__private_peerings:
+                if host.getAsn() == asn and router.getName() in active_names:
+                    self._configurePrivatePeering(host, router, igp_table)
 
             if mode == IBGP_MODE_ROUTE_REFLECTOR:
                 clusters = asobj._aggregateBgpClusters()
@@ -204,7 +276,7 @@ class Ibgp(Layer, Graphable):
 
                     client_node = routers_map[client_name]
                     client_address = client_node.getLoopbackAddress()
-                    install_router_bgp_session(
+                    installBgpSession(
                         rr_node,
                         {
                             "name": "Ibgp_rr_client_{}".format(client_name),
@@ -223,7 +295,7 @@ class Ibgp(Layer, Graphable):
                             "keepalive_time": self.__keepalive_time,
                         },
                     )
-                    install_router_bgp_session(
+                    installBgpSession(
                         client_node,
                         {
                             "name": "Ibgp_rr_{}".format(rr_name),
@@ -256,7 +328,7 @@ class Ibgp(Layer, Graphable):
                 node_a = sorted_rrs[i]
                 node_b = sorted_rrs[j]
 
-                install_router_bgp_session(
+                installBgpSession(
                     node_a,
                     {
                         "name": "Ibgp_rr_mesh_{}".format(node_b.getName()),
@@ -272,7 +344,7 @@ class Ibgp(Layer, Graphable):
                         "keepalive_time": self.__keepalive_time,
                     },
                 )
-                install_router_bgp_session(
+                installBgpSession(
                     node_b,
                     {
                         "name": "Ibgp_rr_mesh_{}".format(node_a.getName()),
@@ -320,7 +392,7 @@ class Ibgp(Layer, Graphable):
 
                 laddr = local.getLoopbackAddress()
                 raddr = remote.getLoopbackAddress()
-                install_router_bgp_session(
+                installBgpSession(
                     local,
                     {
                         "name": "ibgp{}".format(n),
@@ -365,6 +437,11 @@ class Ibgp(Layer, Graphable):
             routers_map: Dict[str, Node] = {router.getName(): router for router in rtrs}
             disabled = {name for name, router in routers_map.items() if self.__is_ibgp_disabled(router)}
             active_names = asobj.getIbgpParticipants() - disabled
+
+            for host, router in self.__private_peerings:
+                if host.getAsn() == asn and router.getName() in active_names:
+                    ibgpgraph.addEdge('Host: {}'.format(host.getName()),
+                                      'Router: {}'.format(router.getName()), style='solid')
 
             if mode == IBGP_MODE_ROUTE_REFLECTOR:
                 clusters = asobj._aggregateBgpClusters()

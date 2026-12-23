@@ -902,29 +902,25 @@ class AutonomousSystem(Printable, Graphable, Configurable, Customizable):
             net: Network = obj
             l2graph.addVertex('Network: {}'.format(net.getName()), shape = 'rectangle', group = 'AS{}'.format(self.__asn))
 
-        for obj in self.__routers.values():
-            router: Node = obj
-            rtrname = 'Router: {}'.format(router.getName(), group = 'AS{}'.format(self.__asn))
-            l2graph.addVertex(rtrname, group = 'AS{}'.format(self.__asn), shape = 'diamond')
-            for iface in router.getInterfaces():
+        def addNode(node: Node, label: str, shape: str):
+            name = '{}: {}'.format(label, node.getName())
+            l2graph.addVertex(name, group='AS{}'.format(self.__asn), shape=shape)
+            for iface in node.getInterfaces():
                 net = iface.getNet()
                 netname = 'Network: {}'.format(net.getName())
                 if net.getType() == NetworkType.InternetExchange:
                     netname = 'Exchange: {}...'.format(net.getName())
-                    l2graph.addVertex(netname, shape = 'rectangle')
-                if net.getType() == NetworkType.CrossConnect:
+                elif net.getType() == NetworkType.CrossConnect:
                     netname = 'CrossConnect: {}...'.format(net.getName())
-                    l2graph.addVertex(netname, shape = 'rectangle')
-                l2graph.addEdge(rtrname, netname)
+                if net.getType() in (NetworkType.InternetExchange, NetworkType.CrossConnect):
+                    if not l2graph.hasVertex(netname):
+                        l2graph.addVertex(netname, shape='rectangle')
+                l2graph.addEdge(name, netname)
 
-        for obj in self.__hosts.values():
-            router: Node = obj
-            rtrname = 'Host: {}'.format(router.getName(), group = 'AS{}'.format(self.__asn))
-            l2graph.addVertex(rtrname, group = 'AS{}'.format(self.__asn))
-            for iface in router.getInterfaces():
-                net = iface.getNet()
-                netname = 'Network: {}'.format(net.getName())
-                l2graph.addEdge(rtrname, netname)
+        for router in self.__routers.values():
+            addNode(router, 'Router', 'diamond')
+        for host in self.__hosts.values():
+            addNode(host, 'Host', 'ellipse')
 
         # todo: better xc graphs?
 

@@ -48,9 +48,18 @@ class DefaultEbgpMerger(Merger):
         @returns merged Ebgp layer.
         """
         
-        new_private = objectA.getPrivatePeerings()
-        new_rs = objectA.getRsPeers()
-        new_xc = objectA.getCrossConnectPeerings()
+        new_private = objectA.getPrivatePeerings().copy()
+        new_rs = objectA.getRsPeers().copy()
+        new_xc = objectA.getCrossConnectPeerings().copy()
+
+        # One topology may name the host and the other the router on the same peering.
+        speakers = objectA.getPrivatePeeringRouters()
+        for key, (left, right) in objectB.getPrivatePeeringRouters().items():
+            prev_left, prev_right = speakers.get(key, (None, None))
+            if ((prev_left and left and prev_left != left)
+                    or (prev_right and right and prev_right != right)):
+                raise ValueError(f"Conflicting BGP speakers for private peering {key}")
+            speakers[key] = (prev_left or left, prev_right or right)
 
         for ((ix, a, b), rel) in objectB.getPrivatePeerings().items():
             if (ix, a, b) in new_private.keys() and new_private[(ix, a, b)] != rel:
@@ -73,7 +82,9 @@ class DefaultEbgpMerger(Merger):
 
         new_ebgp = Ebgp()
 
-        for ((ix, a, b), rel) in new_private.items(): new_ebgp.addPrivatePeering(ix, a, b, rel)
+        for (ix, a, b), rel in new_private.items():
+            left, right = speakers.get((ix, a, b), (None, None))
+            new_ebgp.addPrivatePeering(ix, a, b, rel, aRouter=left, bRouter=right)
         for ((a, b), rel) in new_xc.items(): new_ebgp.addCrossConnectPeering(a, b, rel)
         for (ix, asn) in new_rs: new_ebgp.addRsPeer(ix, asn)
 

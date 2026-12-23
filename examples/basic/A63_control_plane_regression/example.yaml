@@ -41,6 +41,7 @@ runtime:
         - brdnode_151_router0
         - brdnode_2_r1
         - brdnode_2_r2
+        - hnode_2_injector
         - brdnode_152_router0
         - brdnode_153_router0
         - brdnode_3_rr

@@ -3,9 +3,8 @@
 `A13` installs ExaBGP as a SEED service speaker through `ExaBgpService` and
 `Binding`.
 
-ExaBGP is not a `Routing` backend. The peer router keeps its normal BIRD or FRR
-daemon, and the service records a router-facing BGP peer intent that `Routing`
-renders for that router.
+`Ebgp` records both ends of the session. `Routing` configures BIRD on AS2,
+and the service renders the ExaBGP configuration on the AS180 host.
 
 ## What It Proves
 
@@ -23,19 +22,24 @@ renders for that router.
 The ExaBGP peer is declared by IX and AS number:
 
 ```python
-exabgp_speaker = exabgp.install("as180_exabgp").setLocalAsn(180)
-# Prefer IX-based peering: the service resolves the AS2 router on IX100 automatically.
-exabgp_speaker.addPeer(ix=100, peer_asn=2, router_relationship="customer")
-# Use router-based peering when multiple AS2 routers share IX100 and one must be selected explicitly.
-# exabgp_speaker.addPeerByRouter("router0", router_asn=2, router_relationship="customer")
-exabgp_speaker.addAnnouncement("198.51.100.0/24")
+ebgp = Ebgp()
+exabgp = ExaBgpService()
+as180 = base.createAutonomousSystem(180)
+host = as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
+host.enableBgpSpeaker()
+
+exabgp.install("as180_exabgp").addAnnouncement("198.51.100.0/24")
+emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="^exabgp$")))
+ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider)
+emu.addLayer(ebgp)
+emu.addLayer(exabgp)
 ```
 
-The active `addPeer()` call is the preferred form for most examples. It says
-that AS180 should peer with AS2 at IX100, and the service finds the AS2 router
-attached to that IX. The commented `addPeerByRouter()` form is useful when the
-target AS has more than one router on the same IX and the example needs to
-choose a specific one.
+AS2 provides transit to AS180. The binding matches the physical host by ASN
+and name. For each AS, Ebgp selects the first router attached to the IX.
+If no router is attached, it selects the first BGP-enabled host on that IX.
+Use `aRouter` or `bRouter` to select another node by its physical name.
+Keep node names unique within each AS.
 
 ## Manual BGP Updates
 
