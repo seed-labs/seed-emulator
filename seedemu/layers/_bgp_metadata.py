@@ -3,11 +3,12 @@ from __future__ import annotations
 from hashlib import sha1
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from seedemu.core import Router
+from seedemu.core import Node, Router
 from seedemu.core.enums import NetworkType
 
 
 BGP_SESSION_INTENTS_ATTR = "__bgp_session_intents"
+BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR = "__bgp_static_announcement_intents"
 BGP_CONNECTED_EXPORT_ATTR = "__bgp_connected_export"
 BGP_CONNECTED_EXPORT_RENDERED_ATTR = "__bgp_connected_export_rendered"
 BGP_BOOTSTRAPPED_ATTR = "__bgp_bootstrapped"
@@ -29,6 +30,7 @@ BGP_EXPORT_ALL = "all"
 BGP_EXPORT_LOCAL_AND_CUSTOMER = "local_and_customer"
 
 BGP_COMMUNITY_LOCAL = "local"
+BGP_LOCAL_PREF = 40
 BGP_COMMUNITY_CUSTOMER = "customer"
 BGP_COMMUNITY_PEER = "peer"
 BGP_COMMUNITY_PROVIDER = "provider"
@@ -105,7 +107,7 @@ BIRD_IBGP_PEER_TEMPLATE = """\
 {routeReflector}\
 """
 
-CONNECTED_EXPORT_FILTER = "filter { bgp_large_community.add(LOCAL_COMM); bgp_local_pref = 40; accept; }"
+CONNECTED_EXPORT_FILTER = f"filter {{ bgp_large_community.add(LOCAL_COMM); bgp_local_pref = {BGP_LOCAL_PREF}; accept; }}"
 
 
 def get_bgp_backend(node: Router) -> str:
@@ -292,7 +294,7 @@ def normalize_bgp_session(session: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def record_bgp_session(node: Router, session: Dict[str, Any]) -> Dict[str, Any]:
+def record_bgp_session(node: Node, session: Dict[str, Any]) -> Dict[str, Any]:
     normalized = normalize_bgp_session(session)
     sessions = [
         normalize_bgp_session(item)
@@ -317,12 +319,27 @@ def record_bgp_session(node: Router, session: Dict[str, Any]) -> Dict[str, Any]:
     return dict(updated[-1])
 
 
-def get_bgp_sessions(node: Router) -> List[Dict[str, Any]]:
+def get_bgp_sessions(node: Node) -> List[Dict[str, Any]]:
     sessions: List[Dict[str, Any]] = []
     for item in list(node.getAttribute(BGP_SESSION_INTENTS_ATTR, []) or []):
         if isinstance(item, dict):
             sessions.append(normalize_bgp_session(item))
     return _assign_render_names(sessions)
+
+
+def recordBgpStaticAnnouncement(node: Router, prefix: str) -> None:
+    """Record a normalized prefix independently of sessions and connected export."""
+    prefixes = node.getAttribute(BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR, [])
+    if prefix not in prefixes:
+        prefixes.append(prefix)
+
+
+def getBgpStaticAnnouncements(node: Router) -> List[str]:
+    return list(node.getAttribute(BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR) or [])
+
+
+def hasBgpStaticAnnouncements(node: Router) -> bool:
+    return bool(node.getAttribute(BGP_STATIC_ANNOUNCEMENT_INTENTS_ATTR))
 
 
 def mark_bgp_connected_export(node: Router) -> None:
@@ -409,9 +426,10 @@ def render_bird_protocol_body(session: Dict[str, Any]) -> str:
     )
 
 
-def install_router_bgp_session(node: Router, session: Dict[str, Any]) -> Dict[str, Any]:
+def installBgpSession(node: Node, session: Dict[str, Any]) -> Dict[str, Any]:
+    """Register one end of a session. Only routers originate connected networks."""
     normalized = record_bgp_session(node, session)
-    if not normalized["route_server_client"]:
+    if isinstance(node, Router) and not normalized["route_server_client"]:
         mark_bgp_connected_export(node)
     return normalized
 

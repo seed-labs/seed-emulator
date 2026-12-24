@@ -16,7 +16,7 @@ if str(REPO_ROOT) not in sys.path:
 from examples.internet.B00_mini_internet import mini_internet
 from seedemu.compiler import Docker, Platform
 from seedemu.core import Binding, Emulator, Filter
-from seedemu.layers import Base
+from seedemu.layers import Base, Ebgp, PeerRelationship
 from seedemu.services import ExaBgpService
 from seedemu.containerBundle import InternetMap
 
@@ -42,18 +42,15 @@ def resolve_platform(name: str) -> Platform:
 
 def add_exabgp_speaker(emu: Emulator) -> None:
     base: Base = emu.getLayer("Base")
+    ebgp: Ebgp = emu.getLayer("Ebgp")
     as180 = base.createAutonomousSystem(180)
-    as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
+    host = as180.createHost("exabgp").joinNetwork("ix100", address="10.100.0.180")
+    host.enableBgpSpeaker()
 
     exabgp = ExaBgpService()
-    exabgp_speaker = exabgp.install("as180_exabgp").setLocalAsn(180)
-    # Prefer IX-based peering: the service resolves AS2's IX100 border router automatically.
-    exabgp_speaker.addPeer(ix=100, peer_asn=2, router_relationship="customer")
-    # Use router-based peering when multiple AS2 routers share IX100 and one must be selected explicitly.
-    # exabgp_speaker.addPeerByRouter("r100", router_asn=2, router_relationship="customer")
-    exabgp_speaker.addAnnouncement("198.51.100.0/24")
-
-    emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="exabgp")))
+    exabgp.install("as180_exabgp").addAnnouncement("198.51.100.0/24")
+    emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="^exabgp$")))
+    ebgp.addPrivatePeering(100, 2, 180, PeerRelationship.Provider, aRouter="r100", bRouter="exabgp")
     emu.addLayer(exabgp)
 
 

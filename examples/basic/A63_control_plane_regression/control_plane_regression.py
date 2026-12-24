@@ -77,7 +77,8 @@ def build_frr_route_server_slice(emu: Emulator, base: Base, ebgp: Ebgp, web: Web
         ebgp.addRsPeer(107, asn)
 
 
-def build_mixed_backend_slice(emu: Emulator, base: Base, ebgp: Ebgp, web: WebService) -> None:
+def build_mixed_backend_slice(emu: Emulator, base: Base, ebgp: Ebgp, ibgp: Ibgp,
+                              exabgp: ExaBgpService, web: WebService) -> None:
     """Exercise one transit AS with BIRD and FRR routers from shared BGP/OSPF intent."""
 
     base.createInternetExchange(101)
@@ -85,8 +86,18 @@ def build_mixed_backend_slice(emu: Emulator, base: Base, ebgp: Ebgp, web: WebSer
 
     as2 = base.createAutonomousSystem(2)
     as2.createNetwork("net0")
-    as2.createRouter("r1").joinNetwork("net0").joinNetwork("ix101")
-    as2.createRouter("r2", routingBackend="frr").joinNetwork("net0").joinNetwork("ix102")
+    as2.createNetwork("lan")
+    r1 = as2.createRouter("r1").joinNetwork("net0").joinNetwork("ix101").joinNetwork("lan")
+    r2 = as2.createRouter("r2", routingBackend="frr").joinNetwork("net0").joinNetwork("ix102")
+    r1.addStaticAnnouncement("192.0.2.0/25")
+    r2.addStaticAnnouncement("192.0.2.128/25")
+
+    # R1 is both the injector's local peer and its gateway to the remote peer R2.
+    injector = as2.createHost("injector").joinNetwork("lan").enableBgpSpeaker()
+    exabgp.install("as2_injector").addAnnouncement("203.0.113.0/24")
+    emu.addBinding(Binding("as2_injector", filter=Filter(asn=2, nodeName="^injector$")))
+    ibgp.addPrivatePeering(injector, r2)
+    ibgp.addPrivatePeering(injector, r1)
 
     as152 = base.createAutonomousSystem(152)
     as152.createNetwork("net0")
@@ -126,7 +137,7 @@ def build_frr_route_reflector_slice(base: Base, ebgp: Ebgp) -> None:
     ebgp.addPrivatePeering(103, 3, 154, abRelationship=PeerRelationship.Provider)
 
 
-def build_exabgp_slice(base: Base, exabgp: ExaBgpService, emu: Emulator) -> None:
+def build_exabgp_slice(base: Base, ebgp: Ebgp, exabgp: ExaBgpService, emu: Emulator) -> None:
     """Install ExaBGP as a Service + Binding speaker, never as a router backend."""
 
     base.createInternetExchange(104)
@@ -136,13 +147,12 @@ def build_exabgp_slice(base: Base, exabgp: ExaBgpService, emu: Emulator) -> None
     as4.createRouter("router0", routingBackend="frr").joinNetwork("net0").joinNetwork("ix104")
 
     as180 = base.createAutonomousSystem(180)
-    as180.createHost("exabgp").joinNetwork("ix104", address="10.104.0.180")
+    host = as180.createHost("exabgp").joinNetwork("ix104", address="10.104.0.180")
+    host.enableBgpSpeaker()
 
-    exabgp.install("as180_exabgp") \
-        .setLocalAsn(180) \
-        .addPeer("router0", router_asn=4, router_relationship="customer") \
-        .addAnnouncement(EXABGP_PREFIX)
-    emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="exabgp")))
+    exabgp.install("as180_exabgp").addAnnouncement(EXABGP_PREFIX)
+    emu.addBinding(Binding("as180_exabgp", filter=Filter(asn=180, nodeName="^exabgp$")))
+    ebgp.addPrivatePeering(104, 4, 180, PeerRelationship.Provider, aRouter="router0", bRouter="exabgp")
 
 
 def build_mpls_readiness_slice(base: Base, ebgp: Ebgp, mpls: Mpls) -> None:
@@ -187,9 +197,9 @@ def build_emulator() -> Emulator:
 
     build_route_server_slice(emu, base, ebgp, web)
     build_frr_route_server_slice(emu, base, ebgp, web)
-    build_mixed_backend_slice(emu, base, ebgp, web)
+    build_mixed_backend_slice(emu, base, ebgp, ibgp, exabgp, web)
     build_frr_route_reflector_slice(base, ebgp)
-    build_exabgp_slice(base, exabgp, emu)
+    build_exabgp_slice(base, ebgp, exabgp, emu)
     build_mpls_readiness_slice(base, ebgp, mpls)
 
     emu.addLayer(base)

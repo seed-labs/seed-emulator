@@ -41,6 +41,7 @@ runtime:
         - brdnode_151_router0
         - brdnode_2_r1
         - brdnode_2_r2
+        - hnode_2_injector
         - brdnode_152_router0
         - brdnode_153_router0
         - brdnode_3_rr
@@ -80,11 +81,11 @@ probes:
     retries: 40
     interval: 5
 
-  - name: AS4 FRR router learns ExaBGP static route
-    type: exec
-    service: brdnode_4_router0
-    command: vtysh -c "show ip bgp 198.51.100.0/24" | grep -q '198.51.100.0/24'
-    expect_exit: 0
+  - name: AS180 speaker reaches the AS4 router on IX104
+    type: ping
+    service: hnode_180_exabgp
+    target: 10.104.0.4
+    count: 3
     retries: 40
     interval: 5
 

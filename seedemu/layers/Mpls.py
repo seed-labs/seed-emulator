@@ -8,7 +8,7 @@ from typing import List, Tuple, Set
 from ._bgp_metadata import (
     BGP_BACKEND_FRR,
     get_bgp_backend,
-    install_router_bgp_session,
+    installBgpSession,
     set_mpls_ldp_intent,
 )
 
@@ -253,7 +253,7 @@ class Mpls(Layer, Graphable):
             for remote in nodes:
                 if local == remote: continue
 
-                install_router_bgp_session(
+                installBgpSession(
                     local,
                     {
                         "name": "mpls_ibgp{}".format(n),

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from seedemu.core import Registry, ScopedRegistry, Network, Interface, Graphable, Emulator, Layer, Router
+from seedemu.core import ScopedRegistry, Network, Interface, Graphable, Emulator, Layer, Node, Router
 from seedemu.core.enums import NodeRole
 from typing import Tuple, List, Dict, Optional
 from enum import Enum
@@ -11,7 +11,7 @@ from ._bgp_metadata import (
     BGP_EXPORT_LOCAL_AND_CUSTOMER,
     DEFAULT_BGP_HOLD_TIME,
     DEFAULT_BGP_KEEPALIVE_TIME,
-    install_router_bgp_session,
+    installBgpSession,
     normalize_bgp_timers,
 )
 
@@ -95,7 +95,7 @@ class Ebgp(Layer, Graphable):
 
     def __recordPeer(
         self,
-        node: Router,
+        node: Node,
         name: str,
         localAddress: str,
         localAsn: int,
@@ -107,14 +107,14 @@ class Ebgp(Layer, Graphable):
         nextHopSelf: bool = True,
         routeServerClient: bool = False,
     ) -> None:
-        install_router_bgp_session(
+        installBgpSession(
             node,
             {
                 "name": name,
                 "kind": "ebgp",
-                "local_address": str(localAddress),
+                "local_address": localAddress,
                 "local_asn": localAsn,
-                "peer_address": str(peerAddress),
+                "peer_address": peerAddress,
                 "peer_asn": peerAsn,
                 "import_community": importCommunity,
                 "local_pref": bgpPref,
@@ -126,14 +126,13 @@ class Ebgp(Layer, Graphable):
             },
         )
 
-    def __createPeer(self, nodeA: Router, nodeB: Router, addrA: str, addrB: str, rel: PeerRelationship) -> None:
+    def __createPeer(self, nodeA: Node, nodeB: Node, addrA: str, addrB: str, rel: PeerRelationship) -> None:
 
         rsNode: Router = None
-        routerA: Router = None
-        routerB: Router = None
+        routerA: Node = None
+        routerB: Node = None
 
-        # The Ebgp layer records BGP intent only. Routing decides later whether
-        # those sessions become BIRD protocol blocks or FRR configuration.
+        # Routing and the speaker service render their own ends of the session.
         for node in [nodeA, nodeB]:
             if node.getRegistryInfo()[1] == 'rs':
                 # getRole() would be BorderRouter not RouteServer here
@@ -184,31 +183,36 @@ class Ebgp(Layer, Graphable):
             self.__recordPeer(routerA, 'x_as{}'.format(routerB.getAsn()), addrA, routerA.getAsn(), addrB, routerB.getAsn(), BGP_COMMUNITY_CUSTOMER, 30, BGP_EXPORT_ALL)
             self.__recordPeer(routerB, 'x_as{}'.format(routerA.getAsn()), addrB, routerB.getAsn(), addrA, routerA.getAsn(), BGP_COMMUNITY_PROVIDER, 10, BGP_EXPORT_ALL)
 
-    def __selectIxRouter(
+    def __selectIxSpeaker(
         self,
-        candidates: List[Router],
+        candidates: List[Node],
         ixNet: Network,
         ix: int,
         asn: int,
-        routerName: Optional[str] = None,
-    ) -> Tuple[Router, Interface]:
-        """Resolve the router/interface used by an IX peering intent."""
-        if routerName is not None:
+        nodeName: Optional[str] = None,
+    ) -> Tuple[Node, Interface]:
+        """Resolve the first eligible speaker and its interface on this IX."""
+        if nodeName is not None:
             for node in candidates:
-                if node.getName() != routerName:
+                if node.getName() != nodeName:
                     continue
+                if not node.isBgpSpeaker:
+                    raise ValueError(f"Host as{asn}/{nodeName} must call enableBgpSpeaker() before peering")
                 for iface in node.getInterfaces():
                     if iface.getNet() == ixNet:
                         return node, iface
-                assert False, 'explicit peering router as{}/{} is not connected to ix{}'.format(asn, routerName, ix)
-            assert False, 'explicit peering router as{}/{} does not exist for ix{}'.format(asn, routerName, ix)
+                kind = "router" if isinstance(node, Router) else "host"
+                raise AssertionError(f"explicit peering {kind} as{asn}/{nodeName} is not connected to ix{ix}")
+            raise AssertionError(f"explicit peering speaker as{asn}/{nodeName} does not exist for ix{ix}")
 
         for node in candidates:
+            if not node.isBgpSpeaker:
+                continue
             for iface in node.getInterfaces():
                 if iface.getNet() == ixNet:
                     return node, iface
 
-        assert False, 'cannot resolve peering: as{} not in ix{}'.format(asn, ix)
+        raise AssertionError(f"cannot resolve peering: as{asn} not in ix{ix}")
 
     def getName(self) -> str:
         return "Ebgp"
@@ -225,6 +229,9 @@ class Ebgp(Layer, Graphable):
         """!
         @brief Setup private peering between two ASes in IX.
 
+        By default, use the first attached router, then the first BGP-enabled
+        host on the IX if no router is attached.
+
         @param ix IXP id.
         @param a First ASN.
         @param b Second ASN.
@@ -232,6 +239,8 @@ class Ebgp(Layer, Graphable):
         PeerRelationship.Provider, A will export everything to B, if set to
         PeerRelationship.Peer, A will only export own and customer prefixes to
         B. Default to Peer.
+        @param aRouter Optional physical router or enabled BGP host name in AS a.
+        @param bRouter Optional physical router or enabled BGP host name in AS b.
 
         @throws AssertionError if peering already exist.
 
@@ -257,16 +266,15 @@ class Ebgp(Layer, Graphable):
         abRelationship: PeerRelationship = PeerRelationship.Peer,
     ) -> Ebgp:
         """!
-        @brief Setup private peering using explicit router names on the IX.
+        @brief Setup private peering using explicit BGP speaker names on the IX.
 
-        This is the preferred API when one AS has multiple routers attached to
-        the same IX and the peering must bind to a specific edge router.
+        Use the physical name of a router or an enabled BGP host on the IX.
 
         @param ix IXP id.
         @param a First ASN.
-        @param aRouter router in AS a connected to the IX.
+        @param aRouter BGP speaker in AS a connected to the IX.
         @param b Second ASN.
-        @param bRouter router in AS b connected to the IX.
+        @param bRouter BGP speaker in AS b connected to the IX.
         @param abRelationship peering relationship.
 
         @returns self, for chaining API calls.
@@ -305,7 +313,7 @@ class Ebgp(Layer, Graphable):
 
     def getPrivatePeeringRouters(self) -> Dict[Tuple[int, int, int], Tuple[Optional[str], Optional[str]]]:
         """!
-        @brief Get explicit router selections for private IX peerings.
+        @brief Get explicit router or BGP host selections for private IX peerings.
         """
         return dict(self.__peering_routers)
 
@@ -416,7 +424,7 @@ class Ebgp(Layer, Graphable):
             rs_if = rs_ifs[0]
 
             p_rnodes: List[Router] = p_reg.getByType('brdnode')
-            p_ixnode, p_ixif = self.__selectIxRouter(
+            p_ixnode, p_ixif = self.__selectIxSpeaker(
                 p_rnodes,
                 ix_net,
                 ix,
@@ -468,11 +476,13 @@ class Ebgp(Layer, Graphable):
             b_reg = ScopedRegistry(str(b), reg)
 
             ix_net: Network = ix_reg.get('net', 'ix{}'.format(ix))
-            a_rnodes: List[Router] = a_reg.getByType('rnode')
-            b_rnodes: List[Router] = b_reg.getByType('rnode')
+            a_nodes = a_reg.getByType('rnode') + a_reg.getByType('hnode')
+            b_nodes = b_reg.getByType('rnode') + b_reg.getByType('hnode')
             a_router, b_router = self.__peering_routers.get((ix, a, b), (None, None))
-            a_ixnode, a_ixif = self.__selectIxRouter(a_rnodes, ix_net, ix, a, a_router)
-            b_ixnode, b_ixif = self.__selectIxRouter(b_rnodes, ix_net, ix, b, b_router)
+            a_ixnode, a_ixif = self.__selectIxSpeaker(a_nodes, ix_net, ix, a, a_router)
+            b_ixnode, b_ixif = self.__selectIxSpeaker(b_nodes, ix_net, ix, b, b_router)
+            if a_ixnode.getRole() == b_ixnode.getRole() == NodeRole.Host:
+                raise ValueError(f"IX{ix} peering between AS{a} and AS{b} requires at least one router")
 
             self._log("adding IX peering: {} as {} <-({})-> {} as {}".format(a_ixif.getAddress(), a, rel, b_ixif.getAddress(), b))
 

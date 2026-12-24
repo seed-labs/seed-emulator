@@ -12,7 +12,7 @@ from .Volume import BaseVolume
 from .Configurable import Configurable
 from .enums import NetworkType
 from .Visualization import Vertex
-from ipaddress import IPv4Address, IPv4Interface
+from ipaddress import IPv4Address, IPv4Interface, ip_network
 from typing import List, Dict, Set, Tuple, Optional
 from string import ascii_letters
 from random import choice
@@ -219,6 +219,7 @@ class Node(Printable, Registrable, Configurable, Vertex, Customizable):
     __asn: int
     __scope: str
     __role: NodeRole
+    __is_bgp_speaker: bool
     __classes: List[str]
     __label: Dict[str, str]
     __interfaces: List[Interface]
@@ -261,6 +262,7 @@ class Node(Printable, Registrable, Configurable, Vertex, Customizable):
         self.__imported_files = {}
         self.__asn = asn
         self.__role = role
+        self.__is_bgp_speaker = False
         self.__name = name
         self.__classes = []
         self.__label = {}
@@ -658,6 +660,16 @@ class Node(Printable, Registrable, Configurable, Vertex, Customizable):
         @returns role.
         """
         return self.__role
+
+    @property
+    def isBgpSpeaker(self) -> bool:
+        """Whether this node can be selected as a BGP endpoint."""
+        return self.__is_bgp_speaker
+
+    def enableBgpSpeaker(self) -> Node:
+        """Mark this node as a BGP speaker."""
+        self.__is_bgp_speaker = True
+        return self
 
     def appendClassName(self, className:str) -> Node:
         """!
@@ -1149,6 +1161,7 @@ class Router(Node):
     __is_bgp_rr: bool
     __bgp_cluster_id: Optional[str]
     __routing_backend: str
+    __static_announcements: Optional[List[str]] = None
     __bgp_role: Optional[str]
     __disabled_control_planes: Set[str]
     __extensions: Dict[str, RouterExtension]
@@ -1162,7 +1175,8 @@ class Router(Node):
         self.__bgp_role = None
         self.__disabled_control_planes = set()
         self.__extensions = {}
-        super().__init__( name,role,asn,scope)
+        super().__init__(name, role, asn, scope)
+        self.enableBgpSpeaker()
         self.setRoutingBackend(routingBackend)
 
     def setBgpRole(self, role: str) -> Router:
@@ -1309,6 +1323,25 @@ class Router(Node):
         @returns backend name.
         """
         return self.__routing_backend
+
+    def addStaticAnnouncement(self, prefix: str) -> Router:
+        """Originate an IPv4 prefix using the router's local BGP policy."""
+        if super().getRole() == NodeRole.RouteServer:
+            raise ValueError("An IX route server cannot originate static announcements")
+        network = ip_network(prefix, strict=False)
+        if network.version != 4:
+            raise ValueError("addStaticAnnouncement supports IPv4 prefixes only")
+        # Registration clears metadata, so keep declarations on the router itself.
+        if self.__static_announcements is None:
+            self.__static_announcements = []
+        normalized = str(network)
+        if normalized not in self.__static_announcements:
+            self.__static_announcements.append(normalized)
+        return self
+
+    def getStaticAnnouncements(self) -> List[str]:
+        """Return a copy of the prefixes in declaration order."""
+        return list(self.__static_announcements or [])
 
     def setLoopbackAddress(self, address: str):
         """!
