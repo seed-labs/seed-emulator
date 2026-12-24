@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from subprocess import TimeoutExpired
 import sys
+import time
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -39,6 +41,48 @@ def record_mpls_host_capability(test: ComposeRuntimeTest, service: ComposeServic
     )
 
 
+def capture_injector_state(
+    test: ComposeRuntimeTest,
+    result: dict,
+    injector: ComposeService | None,
+    r1: ComposeService | None,
+    r2: ComposeService | None,
+) -> None:
+    """Save the injector's network and BGP state when a check fails."""
+    if result["status"] != "failed":
+        return
+    result["diagnostics"] = []
+    probes = [
+        (injector, "ip -br -4 addr; ip route; ip neigh; ss -ntop"),
+        # A cached redirect can change a peer's next hop without changing the default route.
+        (
+            injector,
+            "for peer in $(awk '/^neighbor / {print $2}' /etc/exabgp/exabgp.conf); "
+            'do ip -4 route get "$peer"; done',
+        ),
+        (
+            injector,
+            "grep '^IcmpMsg:' /proc/net/snmp; "
+            "sysctl net.ipv4.conf.all.accept_redirects net.ipv4.conf.lan.accept_redirects",
+        ),
+        (injector, "pgrep -a -x exabgp; tail -n 10 /var/log/exabgp/exabgp.log"),
+        (r1, "birdc show protocols all ibgp_injector"),
+        (r1, "grep '^IcmpMsg:' /proc/net/snmp; ip route"),
+        (r2, "vtysh -c 'show ip bgp summary'"),
+        (r2, "vtysh -c 'show ip bgp 203.0.113.0/24'"),
+    ]
+    if injector:
+        probes.append((r2, f"ip -4 route get {injector.address}"))
+    for service, command in probes:
+        if not service:
+            continue
+        try:
+            probe = test.exec(service, command, timeout=5)
+        except TimeoutExpired:
+            probe = {"service": service.name, "command": command, "stderr": "Timed out"}
+        result["diagnostics"].append(probe)
+
+
 def main() -> int:
     test = ComposeRuntimeTest(__file__)
 
@@ -65,6 +109,24 @@ def main() -> int:
     as20_r2 = test.require_service(20, "r2")
     as20_r3 = test.require_service(20, "r3")
     as20_r4 = test.require_service(20, "r4")
+
+    # Allow one convergence interval for both speakers before opening BGP sessions.
+    if injector or speaker:
+        time.sleep(60)
+    for host in (injector, speaker):
+        if not host:
+            continue
+        name = host.name
+        test.exec_check(
+            f"Start ExaBGP on {name}", host, "sh /etc/exabgp/start.sh", retries=1
+        )
+        test.exec_check(
+            f"ExaBGP is running on {name}", host, "pgrep -x exabgp >/dev/null", retries=1
+        )
+        test.exec_check(
+            f"ExaBGP control FIFO is available on {name}", host,
+            "test -p /run/exabgp/manual.in", retries=1,
+        )
 
     if rs100:
         require_backend(test, rs100, "bird")
@@ -110,8 +172,11 @@ def main() -> int:
         test.exec_check("AS2 r1 does not carry FRR config", as2_r1, "test ! -e /etc/frr/frr.conf")
         test.exec_check("AS2 r1 renders OSPF intent", as2_r1, "grep -q 'protocol ospf ospf1' /etc/bird/bird.conf")
         test.exec_check("AS2 r1 iBGP to FRR r2 is established", as2_r1, "birdc show protocols | grep -q 'ibgp1.*Established'", retries=15)
-        test.exec_check("AS2 r1 iBGP to the local injector is established", as2_r1,
-                        "birdc show protocols ibgp_injector | grep -q 'Established'", retries=15)
+        result = test.exec_check(
+            "AS2 r1 iBGP to the local injector is established", as2_r1,
+            "birdc show protocols ibgp_injector | grep -q 'Established'", retries=15
+        )
+        capture_injector_state(test, result, injector, as2_r1, as2_r2)
         test.exec_check("AS2 r1 learns AS153 route", as2_r1, "birdc show route | grep -q '10.153.0.0/24'", retries=15)
         test.exec_check("BIRD learns the FRR static prefix", as2_r1,
                         "birdc show route 192.0.2.128/25 | grep -q '192.0.2.128/25'", retries=15)
@@ -124,8 +189,23 @@ def main() -> int:
         test.exec_check("AS2 r2 learns AS152 route through iBGP", as2_r2, "vtysh -c 'show ip bgp' | grep -q '10.152.0.0/24'", retries=15)
         test.exec_check("FRR learns the BIRD static prefix", as2_r2,
                         "vtysh -c 'show ip bgp 192.0.2.0/25' | grep -q '192.0.2.0/25'", retries=15)
-        test.exec_check("R2 receives an internal origin from the remote ExaBGP host", as2_r2,
-                        "vtysh -c 'show ip bgp 203.0.113.0/24' | grep -q '2:0:0'", retries=15)
+        if injector:
+            session = test.exec_check(
+                "AS2 r2 iBGP to the remote injector is established", as2_r2,
+                f"vtysh -c 'show ip bgp neighbors {injector.address}' | "
+                "grep -q 'BGP state = Established'",
+                retries=15,
+            )
+            capture_injector_state(test, session, injector, as2_r1, as2_r2)
+            result = test.exec_check(
+                "R2 receives an internal origin from the remote ExaBGP host", as2_r2,
+                "vtysh -c 'show ip bgp 203.0.113.0/24 json' | "
+                f"jq -e --arg host {injector.address} --arg community 2:0:0 "
+                "'any(.paths[]?; .peer.peerId == $host and "
+                "any(.largeCommunity.list[]?; . == $community))'",
+                retries=15 if session["status"] == "passed" else 1,
+            )
+            capture_injector_state(test, result, injector, as2_r1, as2_r2)
 
     if injector:
         test.exec_check("AS2 injector has both configured neighbors", injector,
@@ -158,11 +238,14 @@ def main() -> int:
         require_backend(test, as4_router, "frr")
         test.exec_check("AS4 ExaBGP peer is an FRR router", as4_router, "grep -q 'neighbor 10.104.0.180 remote-as 180' /etc/frr/frr.conf")
         test.exec_check("AS4 router does not start BIRD", as4_router, "! pgrep -x bird >/dev/null")
+        test.exec_check(
+            "AS4 eBGP session with AS180 is established", as4_router,
+            "vtysh -c 'show ip bgp neighbors 10.104.0.180' | grep -q 'BGP state = Established'",
+            retries=15,
+        )
         test.exec_check("AS4 learns ExaBGP static route", as4_router, "vtysh -c 'show ip bgp 198.51.100.0/24' | grep -q '198.51.100.0/24'", retries=15)
 
     if speaker:
-        test.exec_check("ExaBGP speaker process is running", speaker, "pgrep -f 'exabgp /etc/exabgp/exabgp.conf' >/dev/null", retries=15)
-        test.exec_check("ExaBGP manual control FIFO is available", speaker, "test -p /run/exabgp/manual.in")
         test.exec_check("ExaBGP config peers with AS4 router", speaker, "grep -q 'neighbor 10.104.0.4' /etc/exabgp/exabgp.conf")
         test.exec_check("ExaBGP config announces static IPv4 route", speaker, "grep -q 'route 198.51.100.0/24 next-hop self' /etc/exabgp/exabgp.conf")
 

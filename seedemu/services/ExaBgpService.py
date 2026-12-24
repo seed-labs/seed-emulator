@@ -50,6 +50,28 @@ exec cat <&3
 """
 
 
+# Run explicitly with "sh /etc/exabgp/start.sh" once the peer addresses are reachable.
+EXABGP_START = """\
+set -eu
+log=/var/log/exabgp/exabgp.log
+if ! pgrep -x exabgp >/dev/null; then
+    mkdir -p /var/log/exabgp
+    nohup env exabgp.daemon.drop=false exabgp.daemon.user=root exabgp.api.ack=false \\
+        exabgp /etc/exabgp/exabgp.conf </dev/null >>"$log" 2>&1 &
+fi
+
+# Wait for the control process so the next command can use the FIFO.
+for attempt in $(seq 1 10); do
+    if pgrep -x exabgp >/dev/null && [ -p /run/exabgp/manual.in ]; then
+        exit 0
+    fi
+    sleep 1
+done
+echo "ExaBGP did not become ready. Check $log" >&2
+exit 1
+"""
+
+
 class ExaBgpServer(Server):
     """Originate IPv4 routes on the bound Host's explicit BGP sessions."""
 
@@ -81,6 +103,7 @@ class ExaBgpServer(Server):
         return EXABGP_NEIGHBOR.format(static_block=static_block, **session)
 
     def install(self, node: Node):
+        """Install the speaker and its manual launcher without opening BGP sessions."""
         sessions = get_bgp_sessions(node)
         neighbors = "\n".join(self._renderNeighbor(session) for session in sessions)
         # A speaker originates routes but should not forward packets to its gateway.
@@ -88,20 +111,7 @@ class ExaBgpServer(Server):
         node.addSoftware("exabgp")
         node.setFile("/etc/exabgp/exabgp.conf", EXABGP_CONFIG.format(neighbors=neighbors))
         node.setFile("/etc/exabgp/manual-control.sh", EXABGP_MANUAL_CONTROL)
-        if any(session["kind"] == BGP_KIND_IBGP for session in sessions):
-            # Set host mode first since changing ip_forward can reset accept_redirects.
-            node.appendStartCommand("sysctl -qw net.ipv4.ip_forward=0")
-            # A gateway still starting up can redirect iBGP loopback traffic to the Docker bridge.
-            node.appendStartCommand(
-                "for flag in /proc/sys/net/ipv4/conf/*/accept_redirects; do "
-                'echo 0 > "$flag"; done'
-            )
-        node.appendStartCommand("mkdir -p /var/log/exabgp")
-        node.appendStartCommand(
-            "env exabgp.daemon.drop=false exabgp.daemon.user=root exabgp.api.ack=false "
-            "exabgp /etc/exabgp/exabgp.conf >/var/log/exabgp/exabgp.log 2>&1",
-            True,
-        )
+        node.setFile("/etc/exabgp/start.sh", EXABGP_START)
 
 
 class ExaBgpService(Service):

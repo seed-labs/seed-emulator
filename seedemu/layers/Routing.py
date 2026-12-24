@@ -745,9 +745,6 @@ class Routing(Layer):
 
             if type in ['hnode', 'csnode']:
                 hnode: Node = obj
-                # Bindings and service registrations are complete only after all layers configure.
-                if hnode.isBgpSpeaker and "ExaBgpService" not in hnode.getAttribute("services", {}):
-                    raise ValueError("BGP speaker AS{}/{} requires a bound ExaBgpService".format(scope, name))
                 hifaces: List[Interface] = hnode.getInterfaces()
                 assert len(hifaces) == 1, 'Host {} in as{} has != 1 interfaces'.format(name, scope)
                 hif = hifaces[0]
@@ -768,13 +765,9 @@ class Routing(Layer):
                             rif = riface
                             break
 
-                if rif == None and hnet.getType() != NetworkType.Local:
-                    services = hnode.getAttribute('services', {}) or {}
-                    if "ExaBgpService" in services:
-                        self._log("Skipping default route for ExaBGP speaker {} in as{} on non-local network {}.".format(
-                            name, scope, hnet.getName()
-                        ))
-                        continue
+                # A BGP speaker directly attached to an IX can reach its peers without a default gateway.
+                if rif is None and hnode.isBgpSpeaker and hnet.getType() == NetworkType.InternetExchange:
+                    continue
 
                 assert rif != None, 'Host {} in as{} in network {}: no router'.format(name, scope, hnet.getName())
                 self._log("Setting default route for host {} ({}) to router {}".format(name, hif.getAddress(), rif.getAddress()))

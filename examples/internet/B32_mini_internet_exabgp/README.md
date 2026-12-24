@@ -1,5 +1,8 @@
 # Mini Internet With ExaBGP Speaker
 
+**Start ExaBGP manually.** The AS180 host boots with ExaBGP installed and
+stopped. Follow the [startup instructions](#start-exabgp) after the network converges.
+
 This example is based on `examples/internet/B00_mini_internet`. It keeps the
 same mini-Internet topology and adds one external BGP control-plane speaker:
 
@@ -43,31 +46,45 @@ If no router is attached, it selects the first BGP-enabled host on that IX.
 Use `aRouter` or `bRouter` to select another node by its physical name.
 Keep node names unique within each AS.
 
-## Manual BGP Updates
+## Start ExaBGP
 
-The ExaBGP service creates a manual control FIFO inside the ExaBGP container:
-
-```text
-/run/exabgp/manual.in
-```
-
-After the emulator is running, send live BGP updates with:
+Once AS180 can reach AS2 on IX100, open a shell in the AS180 speaker.
+For Docker Compose, run this command from the example directory.
 
 ```sh
-sh ./exabgpctl.sh announce 203.0.113.0/24 self
-sh ./exabgpctl.sh withdraw 203.0.113.0/24 self
+docker compose -f output/docker-compose.yml exec hnode_180_exabgp sh
 ```
 
-You can also send raw ExaBGP commands:
+For a Kubernetes deployment generated with the default namespace and names,
+use the following command instead.
 
 ```sh
-sh ./exabgpctl.sh command "announce route 203.0.113.0/24 next-hop self"
+kubectl -n seedemu exec -it deploy/as180h-exabgp-control-plane-speaker-10.100.0.180 -- sh
 ```
 
-To inspect ExaBGP logs:
+Run these commands **inside the AS180 container**. Once the eBGP session
+comes up, ExaBGP announces `198.51.100.0/24` to `AS2/r100`.
 
 ```sh
-sh ./exabgpctl.sh log
+sh /etc/exabgp/start.sh
+pgrep -a -x exabgp
+tail -n 20 /var/log/exabgp/exabgp.log
+```
+
+## Manual BGP updates
+
+In the same shell, announce an additional prefix to AS2. SEED's
+`manual-control` process forwards each line written to the named pipe
+`/run/exabgp/manual.in` to the ExaBGP process API.
+
+```sh
+printf '%s\n' 'announce route 203.0.113.0/24 next-hop self' > /run/exabgp/manual.in
+```
+
+After checking the route on AS2, withdraw it from the same speaker.
+
+```sh
+printf '%s\n' 'withdraw route 203.0.113.0/24 next-hop self' > /run/exabgp/manual.in
 ```
 
 ## Standard Arguments
@@ -109,6 +126,7 @@ python seedemu/testing/cli.py all examples/internet/B32_mini_internet_exabgp/exa
 ```
 
 The readiness stage checks representative B00 nodes plus the ExaBGP speaker.
-The probe stage checks ExaBGP-to-AS2 reachability and one representative B00
-path. The custom runtime test checks the generated BIRD peering, ExaBGP config,
-manual-control FIFO, and AS2's route table for the announced prefix.
+The probe checks IX100 reachability. The runtime test waits 60 seconds,
+starts ExaBGP, and checks its process, configuration, and control FIFO.
+It also verifies that `AS2/r100` establishes the eBGP session and learns
+`198.51.100.0/24` from AS180.

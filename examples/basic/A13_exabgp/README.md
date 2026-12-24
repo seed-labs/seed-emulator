@@ -1,5 +1,8 @@
 # A13 ExaBGP
 
+**Start ExaBGP manually.** The AS180 host boots with ExaBGP installed and
+stopped. Follow the [startup instructions](#start-exabgp) after the network converges.
+
 `A13` installs ExaBGP as a SEED service speaker through `ExaBgpService` and
 `Binding`.
 
@@ -41,40 +44,45 @@ If no router is attached, it selects the first BGP-enabled host on that IX.
 Use `aRouter` or `bRouter` to select another node by its physical name.
 Keep node names unique within each AS.
 
-## Manual BGP Updates
+## Start ExaBGP
 
-The ExaBGP service also creates a manual control FIFO inside the ExaBGP
-container:
+Once AS180 can reach AS2 on IX100, open a shell in the AS180 speaker.
+For Docker Compose, run this command from the example directory.
 
-```text
-/run/exabgp/manual.in
+```sh
+docker compose -f output/docker-compose.yml exec hnode_180_exabgp sh
 ```
 
-Use `exabgpctl.sh` from this directory to send live BGP updates after the
-emulator is running:
+For a Kubernetes deployment generated with the default namespace and names,
+use the following command instead.
 
-```bash
-sh ./exabgpctl.sh announce 203.0.113.0/24 self
-sh ./exabgpctl.sh withdraw 203.0.113.0/24 self
+```sh
+kubectl -n seedemu exec -it deploy/as180h-exabgp-control-plane-speaker-10.100.0.180 -- sh
 ```
 
-You can also send a raw ExaBGP command:
+Run these commands **inside the AS180 container**. Once the eBGP session
+comes up, ExaBGP announces `198.51.100.0/24` to `AS2/router0`.
 
-```bash
-sh ./exabgpctl.sh command "announce route 203.0.113.0/24 next-hop self"
+```sh
+sh /etc/exabgp/start.sh
+pgrep -a -x exabgp
+tail -n 20 /var/log/exabgp/exabgp.log
 ```
 
-To inspect ExaBGP logs:
+## Manual BGP updates
 
-```bash
-sh ./exabgpctl.sh log
+In the same shell, announce an additional prefix to AS2. SEED's
+`manual-control` process forwards each line written to the named pipe
+`/run/exabgp/manual.in` to the ExaBGP process API.
+
+```sh
+printf '%s\n' 'announce route 203.0.113.0/24 next-hop self' > /run/exabgp/manual.in
 ```
 
-The script defaults to `output/docker-compose.yml` and service
-`hnode_180_exabgp`. Override them if needed:
+After checking the route on AS2, withdraw it from the same speaker.
 
-```bash
-COMPOSE_FILE=/path/to/docker-compose.yml EXABGP_SERVICE=hnode_180_exabgp sh ./exabgpctl.sh announce 203.0.113.0/24 self
+```sh
+printf '%s\n' 'withdraw route 203.0.113.0/24 next-hop self' > /run/exabgp/manual.in
 ```
 
 ## Test Runner
@@ -86,6 +94,7 @@ python3 -m seedemu.testing.cli build examples/basic/A13_exabgp/example.yaml
 COMPOSE_PROJECT_NAME=seedemu-a13 python3 -m seedemu.testing.cli all examples/basic/A13_exabgp/example.yaml
 ```
 
-The runtime test checks `/etc/exabgp/exabgp.conf`, the ExaBGP process, IX100
-reachability, the manual control FIFO, and the generated BGP peer on
-`AS2/router0`.
+The probe checks IX100 reachability. The runtime test waits 60 seconds,
+starts ExaBGP, and checks its process, configuration, and control FIFO.
+It also verifies that `AS2/router0` establishes the eBGP session and learns
+`198.51.100.0/24` from AS180.
