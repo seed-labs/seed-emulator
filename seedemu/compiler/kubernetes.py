@@ -3,11 +3,9 @@ from __future__ import annotations
 import json
 import os
 import ipaddress
-import re
 import shutil
 from hashlib import md5, sha1
 from os import chdir, mkdir
-from pathlib import Path
 from typing import Any, Dict, List
 
 import yaml
@@ -120,6 +118,10 @@ class KubernetesCompiler(Docker):
     def _doCompile(self, emulator) -> None:
         registry = emulator.getRegistry()
         self._groupSoftware(emulator)
+        if any(kind == "net" and net._getSharedBandwidth()
+               for (_, kind, _), net in registry.getAll().items()):
+            self._log("TrafficControl: Kubernetes applies interface delay, jitter and loss. "
+                      "Shared HTB needs a single Docker host.")
 
         self.__manifests.append(
             {
@@ -169,6 +171,10 @@ class KubernetesCompiler(Docker):
             }
         else:
             raise ValueError(f"unsupported Kubernetes CNI type: {self.__cni_type}")
+
+        if not self._usesKubeOvn() and any(iface.getTrafficControlMac()
+                                           for _, iface in net.getEndpoints()):
+            config["capabilities"] = {"mac": True}
 
         return {
             "apiVersion": "k8s.cni.cncf.io/v1",
@@ -372,7 +378,6 @@ class KubernetesCompiler(Docker):
         dockerfile = self._computeDockerfile(node)
         with open("Dockerfile", "w", encoding="utf-8") as handle:
             handle.write(dockerfile)
-        self._patch_interface_setup_context(Path("Dockerfile"))
         chdir(cwd)
 
         full_image_name = f"{self.__image_registry_prefix}/{real_nodename}:latest"
@@ -393,7 +398,12 @@ class KubernetesCompiler(Docker):
             net = iface.getNet()
             net_name = self._getRealNetName(net).replace("_", "-").lower()
             prefix_len = net.getPrefix().prefixlen
-            net_specs.append({"name": net_name, "ips": [f"{iface.getAddress()}/{prefix_len}"]})
+            spec = {"name": net_name, "ips": [f"{iface.getAddress()}/{prefix_len}"]}
+            if iface.getTrafficControlMac():
+                spec["mac"] = iface.getTrafficControlMac()
+                if self._usesKubeOvn():
+                    annotations[f"{net_name}.{self.__namespace}.ovn.kubernetes.io/mac_address"] = spec["mac"]
+            net_specs.append(spec)
         if net_specs:
             annotations["k8s.v1.cni.cncf.io/networks"] = json.dumps(net_specs)
 
@@ -503,75 +513,6 @@ class KubernetesCompiler(Docker):
             meta[self._metaKey("description")] = str(net.getDescription())
 
         return meta
-
-    def _patch_interface_setup_context(self, dockerfile_path: Path) -> None:
-        dockerfile = dockerfile_path.read_text(encoding="utf-8")
-        match = re.search(r"^COPY\s+(\S+)\s+/interface_setup\s*$", dockerfile, re.MULTILINE)
-        if not match:
-            return
-
-        script_path = dockerfile_path.parent / match.group(1)
-        if not script_path.exists():
-            return
-
-        script_path.write_text(
-            """#!/bin/bash
-set -euo pipefail
-
-cidr_to_net() {
-    ipcalc -n "$1" | sed -E -n 's/^Network: +([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\/[0-9]{1,2}) +.*/\\1/p'
-}
-
-tmpfile="$(mktemp)"
-trap 'rm -f "$tmpfile"' EXIT
-
-ip -j addr | jq -cr '.[]' | while read -r iface; do
-    ifname="$(jq -cr '.ifname' <<< "$iface")"
-    jq -cr '.addr_info[]?' <<< "$iface" | while read -r iaddr; do
-        addr="$(jq -cr '"\\(.local)/\\(.prefixlen)"' <<< "$iaddr")"
-        net="$(cidr_to_net "$addr")"
-        [ -z "$net" ] && continue
-        line="$(grep -F "$net" ifinfo.txt || true)"
-        [ -z "$line" ] && continue
-        new_ifname="$(cut -d: -f1 <<< "$line")"
-        latency="$(cut -d: -f3 <<< "$line")"
-        bw="$(cut -d: -f4 <<< "$line")"
-        loss="$(cut -d: -f5 <<< "$line")"
-        [ -z "$new_ifname" ] && continue
-        [ "$bw" = 0 ] && bw=1000000000000
-        printf '%s|%s|%s|%s|%s\\n' "$ifname" "$new_ifname" "$latency" "$bw" "$loss" >> "$tmpfile"
-    done
-done
-
-i=0
-while IFS='|' read -r ifname new_ifname latency bw loss; do
-    [ -z "$ifname" ] && continue
-    tmp_ifname="seedtmp${i}"
-    if [ "$ifname" != "$new_ifname" ]; then
-        ip link set "$ifname" down
-        ip link set "$ifname" name "$tmp_ifname"
-    else
-        tmp_ifname="$ifname"
-    fi
-    printf '%s|%s|%s|%s|%s\\n' "$tmp_ifname" "$new_ifname" "$latency" "$bw" "$loss" >> "${tmpfile}.stage2"
-    i=$((i + 1))
-done < "$tmpfile"
-
-while IFS='|' read -r tmp_ifname new_ifname latency bw loss; do
-    [ -z "$tmp_ifname" ] && continue
-    if [ "$tmp_ifname" != "$new_ifname" ]; then
-        ip link set "$tmp_ifname" name "$new_ifname"
-    fi
-    ip link set "$new_ifname" up
-    [ -z "$loss" ] && loss=0
-    tc qdisc add dev "$new_ifname" root handle 1:0 tbf rate "${bw}bit" buffer 1000000 limit 1000
-    tc qdisc add dev "$new_ifname" parent 1:0 handle 10: netem delay "${latency}ms" loss "${loss}%"
-done < "${tmpfile}.stage2"
-
-rm -f "${tmpfile}.stage2"
-""",
-            encoding="utf-8",
-        )
 
     def _stage_base_image_contexts(self) -> None:
         used_images = sorted(getattr(self, "_used_images", set()))

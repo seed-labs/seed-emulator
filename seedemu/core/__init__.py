@@ -4,6 +4,7 @@ from .ScionAutonomousSystem import ScionAutonomousSystem
 from .IsolationDomain import IsolationDomain
 from .InternetExchange import InternetExchange
 from .Network import Network
+from .NetworkProfile import NetworkProfile, CopperProfile, FiberProfile, CopperCategory, FiberMode
 from .Node import Node, File, Interface, Router, promote_to_real_world_router, promote_to_scion_router
 from .Printable import Printable
 from .Registry import Registry, ScopedRegistry, Registrable

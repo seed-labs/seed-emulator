@@ -30,6 +30,7 @@ can be run through `seedemu.testing`.
 | `A15_toplogy_generator` | Demonstrates the NetworkX-based autonomous-system topology generator, including generated internal topology, eBGP attachment, iBGP mode selection, and topology artifacts. |
 | `A20_nano_internet` | Builds a very small Internet to demonstrate basic Internet-scale composition with transit and stub ASes. |
 | `A21_shadow_internet` | Demonstrates a shadow Internet topology for experimenting with a larger emulated Internet structure. |
+| [A22_traffic_control](./A22_traffic_control/README.md) | Applies all four copper categories, multi-mode IX fabrics and single-mode backbone links to B00's mini Internet. Tests cross-AS reachability, one-way delay, packet loss and shared bandwidth on 58 nodes. |
 | `A62_route_reflector` | Demonstrates route-reflector use in transit ASes and compares iBGP designs with and without route reflection. |
 | `A63_control_plane_regression` | Provides a compact regression example covering BIRD route servers, mixed BIRD/FRR routers, route reflectors, ExaBGP binding, and MPLS/LDP readiness. |
 | [A64_topology_generator](./A64_topology_generator/README.md) | Generate dual-plane backbones for the five transit ASes of a mini Internet using IX weights and PoP locations, with route reflectors for the larger ASes. |

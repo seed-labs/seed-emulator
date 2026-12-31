@@ -3,11 +3,16 @@ from ipaddress import IPv4Network, IPv4Address
 from .RemoteAccessProvider import RemoteAccessProvider
 from .ExternalConnectivityProvider import ExternalConnectivityProvider
 from .Printable import Printable
+from .NetworkProfile import NetworkProfile
 from .enums import NetworkType, NodeRole
 from .Registry import Registrable
 from .AddressAssignmentConstraint import AddressAssignmentConstraint, Assigner
 from .Visualization import Vertex
-from typing import Dict, Tuple, List, Union
+from typing import TYPE_CHECKING, Dict, Tuple, List, Union
+
+if TYPE_CHECKING:
+    from .Node import Interface, Node
+
 
 class Network(Printable, Registrable, Vertex):
     """!
@@ -27,7 +32,8 @@ class Network(Printable, Registrable, Vertex):
     __d_latency: int       # in ms
     __d_bandwidth: int     # in bps
     __d_drop: float        # percentage
-    __bandwidthType: str | None = None
+    __profile: NetworkProfile | None = None
+    __sharedBandwidth: int | None = None
     __label: dict[str, str] | None = None
 
     __mtu: int
@@ -124,16 +130,32 @@ class Network(Printable, Registrable, Vertex):
         """
         return self.__mtu
 
-    def setBandwidthType(self, bandwidth_type: str | None = None) -> Network:
-        """Set the link medium to fiber or copper, or pass None to clear it."""
-        if bandwidth_type not in (None, "fiber", "copper"):
-            raise ValueError("Link medium must be 'fiber', 'copper', or None")
-        self.__bandwidthType = bandwidth_type
+    def setProfile(self, profile: NetworkProfile | None) -> Network:
+        """Select a medium model. Only the TrafficControl layer activates it."""
+        if profile is not None and not isinstance(profile, NetworkProfile):
+            raise TypeError("profile must be a NetworkProfile or None")
+        self.__profile = profile
+        self.__sharedBandwidth = None
         return self
 
-    def getBandwidthType(self) -> str | None:
-        """Return the link medium, or None if it is unset."""
-        return self.__bandwidthType
+    def getProfile(self) -> NetworkProfile | None:
+        return self.__profile
+
+    def _setSharedBandwidth(self, bandwidth: int) -> Network:
+        """Set the aggregate capacity in bit/s. Zero disables rate limiting."""
+        if type(bandwidth) is not int or bandwidth < 0:
+            raise ValueError("shared bandwidth must be a non-negative integer")
+        self.__sharedBandwidth = bandwidth
+        return self
+
+    def _getSharedBandwidth(self) -> int | None:
+        """Return the calculated rate, or None before the profile is applied."""
+        return self.__sharedBandwidth
+
+    def getEndpoints(self) -> list[tuple[Node, Interface]]:
+        """Return the (node, interface) pairs belonging to this exact network."""
+        return [(node, iface) for node in dict.fromkeys(self.getAssociations())
+                for iface in node.getInterfaces() if iface.getNet() is self]
 
     def setLabel(self, key: str, value: str) -> Network:
         """Set a network label for the compiler to export as metadata."""
