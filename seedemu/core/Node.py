@@ -1,6 +1,7 @@
 from __future__ import annotations
 import random
 import string
+from math import isfinite
 from .Printable import Printable
 from .Network import Network
 from .enums import NodeRole
@@ -113,9 +114,15 @@ class Interface(Printable):
     __network: Network
     __address: IPv4Address
 
-    __latency: int       # in ms
-    __bandwidth: int     # in bps
-    __drop: float        # percentage
+    # The original link tuple remains usable without TrafficControl.
+    __latency: float     # ms
+    __bandwidth: int     # Legacy per-interface limit in bps
+    __drop: float        # percent
+    __jitter: float = 0  # ms
+    __latency_peer: Dict[Interface, float]
+    __jitter_peer: Dict[Interface, float]
+    __drop_peer: Dict[Interface, float]
+    __trafficControlMac: str | None = None
 
     def __init__(self, net: Network):
         """!
@@ -125,10 +132,10 @@ class Interface(Printable):
         """
         self.__address = None
         self.__network = net
-        (l, b, d) = net.getDefaultLinkProperties()
-        self.__latency = l
-        self.__bandwidth = b
-        self.__drop = d
+        self.__latency, self.__bandwidth, self.__drop = net.getDefaultLinkProperties()
+        self.__latency_peer = {}
+        self.__jitter_peer = {}
+        self.__drop_peer = {}
 
     def setLinkProperties(self, latency: int = 0, bandwidth: int = 0, packetDrop: float = 0) -> Interface:
         """!
@@ -151,13 +158,70 @@ class Interface(Printable):
 
         return self
 
-    def getLinkProperties(self) -> Tuple[int, int, int]:
+    def getLinkProperties(self) -> Tuple[float, int, float]:
         """!
         @brief Get link properties.
 
         @returns tuple (latency, bandwidth, packet drop)
         """
         return (self.__latency, self.__bandwidth, self.__drop)
+
+    def setUniformProperties(self, latency: float, jitter: float, packetDrop: float) -> Interface:
+        """Set interface defaults without changing any per-peer values."""
+        if not isfinite(latency) or latency < 0 or not isfinite(jitter) or jitter < 0:
+            raise ValueError("latency and jitter must be finite and non-negative")
+        if not 0 <= packetDrop <= 100:
+            raise ValueError("packetDrop must be between 0 and 100 percent")
+        self.__latency, self.__jitter, self.__drop = latency, jitter, packetDrop
+        return self
+
+    def hasPeerProperties(self) -> bool:
+        """Return whether any destination has an individual link property."""
+        return bool(self.__latency_peer or self.__jitter_peer or self.__drop_peer)
+
+    def _checkPeer(self, peer: Interface):
+        if peer is self or peer.getNet() is not self.__network:
+            raise ValueError("peer must be another interface on the same network")
+
+    def setLatency(self, peer: Interface, latency: float) -> Interface:
+        """Set the outgoing one-way delay to peer in milliseconds."""
+        self._checkPeer(peer)
+        if not isfinite(latency) or latency < 0:
+            raise ValueError("latency must be finite and non-negative")
+        self.__latency_peer[peer] = float(latency)
+        return self
+
+    def getLatency(self, peer: Interface | None = None) -> float:
+        return self.__latency_peer.get(peer, self.__latency)
+
+    def setJitter(self, peer: Interface, jitter: float) -> Interface:
+        """Store computed jitter in milliseconds, not the profile percentage."""
+        self._checkPeer(peer)
+        if not isfinite(jitter) or jitter < 0:
+            raise ValueError("jitter must be finite and non-negative")
+        self.__jitter_peer[peer] = float(jitter)
+        return self
+
+    def getJitter(self, peer: Interface | None = None) -> float:
+        return self.__jitter_peer.get(peer, self.__jitter)
+
+    def setPacketDrop(self, peer: Interface, drop: float) -> Interface:
+        """Set the outgoing random packet loss percentage."""
+        self._checkPeer(peer)
+        if not 0 <= drop <= 100:
+            raise ValueError("drop must be between 0 and 100 percent")
+        self.__drop_peer[peer] = float(drop)
+        return self
+
+    def getPacketDrop(self, peer: Interface | None = None) -> float:
+        return self.__drop_peer.get(peer, self.__drop)
+
+    def _setTrafficControlMac(self, mac: str) -> None:
+        self.__trafficControlMac = mac
+
+    def getTrafficControlMac(self) -> str | None:
+        """Return the locally administered MAC assigned by TrafficControl, if any."""
+        return self.__trafficControlMac
 
     def getNet(self) -> Network:
         """!

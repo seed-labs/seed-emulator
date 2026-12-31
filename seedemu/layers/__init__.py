@@ -10,3 +10,4 @@ from .ScionRouting import ScionRouting
 from .ScionIsd import ScionIsd
 from .Scion import Scion, SetupSpecification, CheckoutSpecification
 from .EtcHosts import EtcHosts
+from .TrafficControl import TrafficControl

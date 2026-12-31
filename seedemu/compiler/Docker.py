@@ -715,9 +715,10 @@ class Docker(Compiler):
             value = net.getPrefix()
         )
 
+        profile = net.getProfile()
         labels += DockerCompilerFileTemplates['compose_label_meta'].format(
             key = 'bandwidth.type',
-            value = net.getBandwidthType()
+            value = profile.getType() if profile is not None else None
         )
 
         if net.getDisplayName() != None:
@@ -978,6 +979,9 @@ class Docker(Compiler):
             else:
                 address = DockerCompilerFileTemplates['compose_service_network_address'].format(address = address)
 
+            # Match the next-hop MACs in ifinfo.txt and the host's veth lookup.
+            if iface.getTrafficControlMac():
+                address += f'                mac_address: "{iface.getTrafficControlMac()}"\n'
             node_nets += DockerCompilerFileTemplates['compose_service_network'].format(
                 netId = real_netname,
                 address = address
@@ -1403,6 +1407,9 @@ class Docker(Compiler):
         ), file=open('docker-compose.yml', 'w'))
 
         self.generateEnvFile(Scope(ScopeTier.Global),'')
+        if registry.has("seedemu", "layer", "TrafficControl"):
+            traffic_control = emulator.getLayer("TrafficControl")
+            traffic_control.writeHostFiles(emulator, self._getComposeNodeName, self._getRealNetName)
 
     def _getAdditionalComposeServices(
         self, emulator: Emulator
